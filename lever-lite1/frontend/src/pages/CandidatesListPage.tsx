@@ -1,0 +1,845 @@
+import React, { useEffect, useState, useCallback } from "react";
+import { candidatesAPI } from "../api";
+import { Candidate } from "../types";
+import { AddCandidateModal } from "../components/AddCandidateModal";
+import { ViewCandidateModal } from "../components/ViewCandidateModal";
+import { useCandidates } from "../context/CandidatesContext";
+
+type MainTabType = "Lead" | "Applicant" | "Interview";
+type InterviewSubStageType = "All Interview" | "Recruiter Screen" | "HM Screen" | "On-site Interview" | "Panel Interview" | "Reference Check" | "Offer" | "Background Check" | "Hired";
+
+interface JobCategory {
+  name: string;
+  count: number;
+  expanded: boolean;
+  jobs?: { name: string; count: number; selected: boolean }[];
+}
+
+export const CandidatesListPage: React.FC = () => {
+  // Use centralized candidates context
+  const { 
+    candidates, 
+    loading, 
+    error: contextError,
+    updateCandidate,
+    addCandidate,
+    getCandidateById,
+    moveCandidateToStage,
+    markCandidateAsHired
+  } = useCandidates();
+
+  const [error, setError] = useState("");
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [selectedViewCandidate, setSelectedViewCandidate] = useState<Candidate | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeTab, setActiveTab] = useState<MainTabType>("Lead");
+  const [interviewSubStage, setInterviewSubStage] = useState<InterviewSubStageType>("All Interview");
+  const [selectedCandidates, setSelectedCandidates] = useState<Set<string>>(new Set());
+  const [jobCategories, setJobCategories] = useState<JobCategory[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Sync context error to local error
+  useEffect(() => {
+    if (contextError) {
+      setError(contextError);
+    }
+  }, [contextError]);
+
+  const updateJobCategories = useCallback(() => {
+    // Create a mapping of categories to their job titles
+    const categoryMapping: { [key: string]: string[] } = {
+      "Engineering": [
+        "Senior Software Engineer",
+        "Full Stack Developer",
+        "Backend Developer",
+        "Senior Frontend Engineer",
+        "Staff Engineer",
+        "Technical Lead",
+        "QA Engineer",
+      ],
+      "Data Science": [
+        "Data Scientist",
+        "Machine Learning Engineer",
+      ],
+      "Infrastructure": [
+        "DevOps Engineer",
+        "Cloud Architect",
+        "Site Reliability Engineer",
+        "Database Administrator",
+        "Security Engineer",
+      ],
+      "Design": [
+        "UX Designer",
+      ],
+      "Product & Management": [
+        "Product Manager",
+        "Business Analyst",
+        "Marketing Manager",
+        "HR Manager",
+      ],
+      "Solutions": [
+        "Solutions Architect",
+      ],
+    };
+
+    // Count candidates for each job title
+    const jobTitleCounts: { [key: string]: number } = {};
+    candidates.forEach(candidate => {
+      jobTitleCounts[candidate.jobTitle] = (jobTitleCounts[candidate.jobTitle] || 0) + 1;
+    });
+
+    // Use functional update to access previous state without causing dependency cycle
+    setJobCategories(prevCategories => {
+      const updatedCategories = Object.entries(categoryMapping).map(([categoryName, jobTitles]) => {
+        const jobs = jobTitles
+          .filter(jobTitle => jobTitleCounts[jobTitle] > 0) // Only include jobs that have candidates
+          .map(jobTitle => ({
+            name: jobTitle,
+            count: jobTitleCounts[jobTitle] || 0,
+            selected: prevCategories.find(cat => cat.name === categoryName)?.jobs?.find(j => j.name === jobTitle)?.selected || false,
+          }));
+
+        const totalCount = jobs.reduce((sum, job) => sum + job.count, 0);
+
+        return {
+          name: categoryName,
+          count: totalCount,
+          expanded: prevCategories.find(cat => cat.name === categoryName)?.expanded ?? (categoryName === "Engineering"),
+          jobs,
+        };
+      }).filter(cat => cat.count > 0); // Only include categories with candidates
+
+      return updatedCategories;
+    });
+  }, [candidates]);
+
+  // Update job categories when candidates change
+  useEffect(() => {
+    if (candidates.length > 0) {
+      updateJobCategories();
+    }
+  }, [candidates, updateJobCategories]);
+
+  const handleAddCandidate = async (
+    candidateData: Omit<Candidate, "id" | "status">
+  ) => {
+    try {
+      setIsSubmitting(true);
+      setError("");
+      const response = await candidatesAPI.create(candidateData);
+      addCandidate(response.data.candidate);
+      setIsAddModalOpen(false);
+    } catch (err: any) {
+      setError("Failed to create candidate");
+      console.error(err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleMoveCandidate = async (
+    candidateId: string,
+    newStatus: "Applicant" | "Interview" | "Hired"
+  ) => {
+    try {
+      setError("");
+      await moveCandidateToStage(candidateId, newStatus);
+    } catch (err: any) {
+      const errorMsg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        "Failed to update candidate";
+      setError(errorMsg);
+      console.error(err);
+    }
+  };
+
+  const handleMarkAsHired = async (candidateId: string) => {
+    try {
+      setError("");
+      await markCandidateAsHired(candidateId);
+    } catch (err: any) {
+      const errorMsg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        "Failed to mark candidate as hired";
+      setError(errorMsg);
+      console.error(err);
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("username");
+    window.location.href = "/";
+  };
+
+  const handleViewCandidate = (candidate: Candidate) => {
+    // Always get the latest version from context
+    const latestCandidate = getCandidateById(candidate.id);
+    setSelectedViewCandidate(latestCandidate || candidate);
+    setIsViewModalOpen(true);
+  };
+
+  const handleUpdateCandidate = (updatedCandidate: Candidate) => {
+    // Update candidate in centralized context
+    updateCandidate(updatedCandidate);
+  };
+
+  const handleSelectCandidate = (candidateId: string) => {
+    const newSelected = new Set(selectedCandidates);
+    if (newSelected.has(candidateId)) {
+      newSelected.delete(candidateId);
+    } else {
+      newSelected.add(candidateId);
+    }
+    setSelectedCandidates(newSelected);
+  };
+
+  const handleSelectAll = () => {
+    if (selectedCandidates.size === filteredCandidates.length) {
+      setSelectedCandidates(new Set());
+    } else {
+      setSelectedCandidates(new Set(filteredCandidates.map((c) => c.id)));
+    }
+  };
+
+  const toggleCategory = (categoryName: string) => {
+    setJobCategories(jobCategories.map(cat =>
+      cat.name === categoryName ? { ...cat, expanded: !cat.expanded } : cat
+    ));
+  };
+
+  const toggleJobSelection = (categoryName: string, jobName: string) => {
+    setJobCategories(jobCategories.map(cat => {
+      if (cat.name === categoryName && cat.jobs) {
+        return {
+          ...cat,
+          jobs: cat.jobs.map(job =>
+            job.name === jobName ? { ...job, selected: !job.selected } : job
+          )
+        };
+      }
+      return cat;
+    }));
+  };
+
+  // Filter categories based on search query
+  const getFilteredCategories = (): JobCategory[] => {
+    if (!searchQuery.trim()) {
+      return jobCategories;
+    }
+
+    const query = searchQuery.toLowerCase();
+    const filtered: JobCategory[] = [];
+    
+    jobCategories.forEach(cat => {
+      // Filter jobs within category
+      const filteredJobs = cat.jobs?.filter(job =>
+        job.name.toLowerCase().includes(query)
+      );
+
+      // Show category if name matches or has matching jobs
+      const categoryMatches = cat.name.toLowerCase().includes(query);
+      
+      if (categoryMatches || (filteredJobs && filteredJobs.length > 0)) {
+        filtered.push({
+          ...cat,
+          jobs: categoryMatches ? cat.jobs : filteredJobs,
+          expanded: true, // Auto-expand when searching
+        });
+      }
+    });
+    
+    return filtered;
+  };
+
+  // Get selected job titles for filtering
+  const getSelectedJobTitles = (): string[] => {
+    const selectedJobs: string[] = [];
+    jobCategories.forEach(cat => {
+      cat.jobs?.forEach(job => {
+        if (job.selected) {
+          selectedJobs.push(job.name);
+        }
+      });
+    });
+    return selectedJobs;
+  };
+
+  // Filter candidates based on active tab and sub-stage
+  const leads = candidates.filter((c) => c.status === "Draft"); // Backend uses "Draft", we display as "Lead"
+  const applicants = candidates.filter((c) => c.status === "Applicant");
+  const interviewCandidates = candidates.filter((c) => c.status === "Interview" || c.status === "Hired");
+
+  // Get counts for each interview sub-stage
+  const getInterviewStageCount = (stage: InterviewSubStageType): number => {
+    if (stage === "All Interview") {
+      return interviewCandidates.length;
+    }
+    return interviewCandidates.filter(c => c.stage === stage).length;
+  };
+
+  const getFilteredCandidates = () => {
+    let filtered: Candidate[] = [];
+    
+    switch (activeTab) {
+      case "Lead":
+        filtered = leads;
+        break;
+      case "Applicant":
+        filtered = applicants;
+        break;
+      case "Interview":
+        if (interviewSubStage === "All Interview") {
+          filtered = interviewCandidates;
+        } else {
+          filtered = interviewCandidates.filter(c => c.stage === interviewSubStage);
+        }
+        break;
+      default:
+        filtered = candidates;
+    }
+
+    // Apply job title filter if any jobs are selected
+    const selectedJobs = getSelectedJobTitles();
+    if (selectedJobs.length > 0) {
+      filtered = filtered.filter(c => selectedJobs.includes(c.jobTitle));
+    }
+
+    return filtered;
+  };
+
+  const filteredCandidates = getFilteredCandidates();
+
+  // Get action button for each candidate
+  const getActionButton = (candidate: Candidate) => {
+    if (candidate.status === "Draft") { // Backend uses "Draft" for Lead stage
+      return (
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => handleViewCandidate(candidate)}
+            className="bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-gray-700 transition-colors"
+          >
+            View
+          </button>
+          <button
+            onClick={() => handleMoveCandidate(candidate.id, "Applicant")}
+            className="bg-blue-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-blue-700 transition-colors"
+          >
+            Move to Applicants
+          </button>
+        </div>
+      );
+    } else if (candidate.status === "Applicant") {
+      return (
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => handleViewCandidate(candidate)}
+            className="bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-gray-700 transition-colors"
+          >
+            View
+          </button>
+          <button
+            onClick={() => handleMoveCandidate(candidate.id, "Interview")}
+            className="bg-purple-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-purple-700 transition-colors"
+          >
+            Move to Interview
+          </button>
+        </div>
+      );
+    } else if (candidate.status === "Interview") {
+      return (
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => handleViewCandidate(candidate)}
+            className="bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-gray-700 transition-colors"
+          >
+            View
+          </button>
+          <button
+            onClick={() => handleMarkAsHired(candidate.id)}
+            className="bg-green-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-green-700 transition-colors"
+          >
+            Mark as Hired
+          </button>
+        </div>
+      );
+    } else if (candidate.status === "Hired") {
+      return (
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => handleViewCandidate(candidate)}
+            className="bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-gray-700 transition-colors"
+          >
+            View
+          </button>
+          <span className="text-green-600 font-medium text-sm">✓ Hired</span>
+        </div>
+      );
+    }
+  };
+
+  const getStageBadge = (candidate: Candidate) => {
+    let bgColor = "bg-gray-100 text-gray-800";
+    let label: string = candidate.status;
+
+    if (candidate.status === "Draft") { // Backend uses "Draft" for Lead stage
+      bgColor = "bg-gray-100 text-gray-800";
+      label = "Lead";
+    } else if (candidate.status === "Applicant") {
+      bgColor = "bg-yellow-100 text-yellow-800";
+      label = "Applicant";
+    } else if (candidate.status === "Interview" && candidate.stage) {
+      bgColor = "bg-blue-100 text-blue-800";
+      label = candidate.stage;
+    } else if (candidate.status === "Hired") {
+      bgColor = "bg-green-100 text-green-800";
+      label = "Hired";
+    }
+
+    return (
+      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${bgColor}`}>
+        {label}
+      </span>
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <p className="text-lg text-gray-600">Loading candidates...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Left Sidebar */}
+      <aside className="w-64 bg-white border-r border-gray-200 flex-shrink-0">
+        <div className="p-4">
+          {/* Search box */}
+          <div className="mb-4">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                placeholder="Search jobs"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="flex-1 px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="text-gray-400 hover:text-gray-600 text-lg"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* My open jobs section */}
+          <div>
+            <button className="flex items-center justify-between w-full mb-3 text-sm font-semibold text-gray-700">
+              <span>My open jobs</span>
+              <span className="text-gray-400 text-xs">▼</span>
+            </button>
+
+            {/* Job Categories */}
+            <div className="space-y-1">
+              {getFilteredCategories().length === 0 ? (
+                <div className="text-sm text-gray-500 text-center py-4">
+                  No jobs found matching "{searchQuery}"
+                </div>
+              ) : (
+                getFilteredCategories().map((category) => (
+                  <div key={category.name}>
+                    <button
+                      onClick={() => toggleCategory(category.name)}
+                      className="flex items-center justify-between w-full py-1.5 px-2 hover:bg-gray-50 rounded text-sm"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-gray-400 text-xs">{category.expanded ? "▼" : "▶"}</span>
+                        <span className="text-gray-700 font-medium">{category.name}</span>
+                      </div>
+                      <span className="text-gray-500 text-xs">{category.count}</span>
+                    </button>
+                    
+                    {category.expanded && category.jobs && (
+                      <div className="ml-6 mt-1 space-y-1">
+                        {category.jobs.map((job) => (
+                          <div key={job.name} className="flex items-center gap-2 py-1">
+                            <input
+                              type="checkbox"
+                              id={`job-${job.name}`}
+                              checked={job.selected}
+                              onChange={() => toggleJobSelection(category.name, job.name)}
+                              className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 cursor-pointer"
+                            />
+                            <label htmlFor={`job-${job.name}`} className="text-sm text-gray-700 flex-1 cursor-pointer">
+                              {job.name}
+                            </label>
+                            <span className="text-xs text-gray-500">{job.count}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Header */}
+        <header className="bg-white border-b border-gray-200 flex-shrink-0">
+          <div className="px-6 py-3 flex justify-between items-center">
+            <div className="flex items-center gap-6">
+              <h1 className="text-xl font-bold text-gray-900">Candidates</h1>
+              <nav className="flex gap-6">
+                <button className="text-sm text-gray-600 hover:text-gray-900">
+                  Jobs
+                </button>
+                <button className="text-sm text-gray-600 hover:text-gray-900">
+                  Interviews
+                </button>
+                <button className="text-sm text-gray-600 hover:text-gray-900">
+                  Referrals
+                </button>
+                <button className="text-sm text-gray-600 hover:text-gray-900">
+                  Visual Insights
+                </button>
+              </nav>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setIsAddModalOpen(true)}
+                className="bg-blue-600 text-white px-4 py-2 rounded text-sm font-semibold hover:bg-blue-700 transition-colors"
+              >
+                + ADD CANDIDATE
+              </button>
+              <button
+                onClick={handleLogout}
+                className="text-sm text-gray-600 hover:text-gray-900"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Main Content Area */}
+        <main className="flex-1 overflow-auto">
+          <div className="p-6">
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
+                {error}
+              </div>
+            )}
+
+            {/* Candidates Container */}
+            <div className="bg-white rounded shadow">
+              {/* All Candidates Header */}
+              <div className="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-xl font-bold text-gray-900">All candidates</h2>
+                  <button className="text-gray-400 hover:text-gray-600 text-sm">▼</button>
+                </div>
+                <div className="flex items-center gap-4 text-sm">
+                  <button className="text-red-600 hover:text-red-700 flex items-center gap-1">
+                    <span>📌</span> Archive
+                  </button>
+                  <button className="text-gray-600 hover:text-gray-900 flex items-center gap-1">
+                    <span>📋</span> Recommendations
+                  </button>
+                </div>
+              </div>
+
+              {/* Tabs Row */}
+              <div className="border-b border-gray-200 flex items-center px-6">
+                <button
+                  onClick={() => setActiveTab("Lead")}
+                  className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${
+                    activeTab === "Lead"
+                      ? "text-gray-900 border-orange-500"
+                      : "text-gray-600 border-transparent hover:text-gray-900"
+                  }`}
+                >
+                  Lead <span className="text-gray-500">({leads.length})</span>
+                </button>
+                <button
+                  onClick={() => setActiveTab("Applicant")}
+                  className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${
+                    activeTab === "Applicant"
+                      ? "text-gray-900 border-orange-500"
+                      : "text-gray-600 border-transparent hover:text-gray-900"
+                  }`}
+                >
+                  Applicant <span className="text-gray-500">({applicants.length})</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setActiveTab("Interview");
+                    setInterviewSubStage("All Interview");
+                  }}
+                  className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${
+                    activeTab === "Interview"
+                      ? "text-gray-900 border-orange-500"
+                      : "text-gray-600 border-transparent hover:text-gray-900"
+                  }`}
+                >
+                  Interview <span className="text-gray-500">({interviewCandidates.length})</span>
+                </button>
+              </div>
+
+              {/* Interview Sub-stages (only show when Interview tab is active) */}
+              {activeTab === "Interview" && (
+                <div className="border-b border-gray-200 bg-gray-50">
+                  <div className="flex items-center px-6 overflow-x-auto">
+                    <button
+                      onClick={() => setInterviewSubStage("All Interview")}
+                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                        interviewSubStage === "All Interview"
+                          ? "text-gray-900 border-orange-500 bg-white"
+                          : "text-gray-600 border-transparent hover:text-gray-900"
+                      }`}
+                    >
+                      All Interview
+                      <span className="ml-2 text-gray-500">{getInterviewStageCount("All Interview")}</span>
+                    </button>
+                    <button
+                      onClick={() => setInterviewSubStage("Recruiter Screen")}
+                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                        interviewSubStage === "Recruiter Screen"
+                          ? "text-gray-900 border-orange-500 bg-white"
+                          : "text-gray-600 border-transparent hover:text-gray-900"
+                      }`}
+                    >
+                      Recruiter Screen
+                      <span className="ml-2 text-gray-500">{getInterviewStageCount("Recruiter Screen")}</span>
+                    </button>
+                    <button
+                      onClick={() => setInterviewSubStage("HM Screen")}
+                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                        interviewSubStage === "HM Screen"
+                          ? "text-gray-900 border-orange-500 bg-white"
+                          : "text-gray-600 border-transparent hover:text-gray-900"
+                      }`}
+                    >
+                      HM Screen
+                      <span className="ml-2 text-gray-500">{getInterviewStageCount("HM Screen")}</span>
+                    </button>
+                    <button
+                      onClick={() => setInterviewSubStage("On-site Interview")}
+                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                        interviewSubStage === "On-site Interview"
+                          ? "text-gray-900 border-orange-500 bg-white"
+                          : "text-gray-600 border-transparent hover:text-gray-900"
+                      }`}
+                    >
+                      On-site Interview
+                      <span className="ml-2 text-gray-500">{getInterviewStageCount("On-site Interview")}</span>
+                    </button>
+                    <button
+                      onClick={() => setInterviewSubStage("Panel Interview")}
+                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                        interviewSubStage === "Panel Interview"
+                          ? "text-gray-900 border-orange-500 bg-white"
+                          : "text-gray-600 border-transparent hover:text-gray-900"
+                      }`}
+                    >
+                      Panel Interview
+                      <span className="ml-2 text-gray-500">{getInterviewStageCount("Panel Interview")}</span>
+                    </button>
+                    <button
+                      onClick={() => setInterviewSubStage("Reference Check")}
+                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                        interviewSubStage === "Reference Check"
+                          ? "text-gray-900 border-orange-500 bg-white"
+                          : "text-gray-600 border-transparent hover:text-gray-900"
+                      }`}
+                    >
+                      Reference Check
+                      <span className="ml-2 text-gray-500">{getInterviewStageCount("Reference Check")}</span>
+                    </button>
+                    <button
+                      onClick={() => setInterviewSubStage("Offer")}
+                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                        interviewSubStage === "Offer"
+                          ? "text-gray-900 border-orange-500 bg-white"
+                          : "text-gray-600 border-transparent hover:text-gray-900"
+                      }`}
+                    >
+                      Offer
+                      <span className="ml-2 text-gray-500">{getInterviewStageCount("Offer")}</span>
+                    </button>
+                    <button
+                      onClick={() => setInterviewSubStage("Background Check")}
+                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                        interviewSubStage === "Background Check"
+                          ? "text-gray-900 border-orange-500 bg-white"
+                          : "text-gray-600 border-transparent hover:text-gray-900"
+                      }`}
+                    >
+                      Background Check
+                      <span className="ml-2 text-gray-500">{getInterviewStageCount("Background Check")}</span>
+                    </button>
+                    <button
+                      onClick={() => setInterviewSubStage("Hired")}
+                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                        interviewSubStage === "Hired"
+                          ? "text-gray-900 border-orange-500 bg-white"
+                          : "text-gray-600 border-transparent hover:text-gray-900"
+                      }`}
+                    >
+                      Hired
+                      <span className="ml-2 text-gray-500">{getInterviewStageCount("Hired")}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Bulk Actions Toolbar */}
+              <div className="border-b border-gray-200 px-6 py-2 bg-gray-50 flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={selectedCandidates.size === filteredCandidates.length && filteredCandidates.length > 0}
+                  onChange={handleSelectAll}
+                  className="w-4 h-4"
+                />
+                <button className="text-gray-500 hover:text-gray-700">
+                  ▼
+                </button>
+                <span className="text-sm text-gray-700">
+                  {selectedCandidates.size} selected
+                </span>
+                <div className="flex items-center gap-2 ml-4">
+                  <button className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-200 rounded">
+                    <span>📊</span> STAGE
+                  </button>
+                  <button className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-200 rounded">
+                    <span>📦</span> ARCHIVE
+                  </button>
+                  <button className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-200 rounded">
+                    <span>🏷️</span> TAG
+                  </button>
+                  <button className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-200 rounded">
+                    <span>📤</span> SHARE
+                  </button>
+                  <button className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-200 rounded">
+                    <span>✉️</span> EMAIL
+                  </button>
+                  <button className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-200 rounded">
+                    <span>🔀</span> MERGE
+                  </button>
+                  <button className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-200 rounded">
+                    <span>😴</span> SNOOZE
+                  </button>
+                </div>
+              </div>
+
+              {/* Table */}
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      <th className="px-6 py-3 text-left">
+                        <input
+                          type="checkbox"
+                          checked={selectedCandidates.size === filteredCandidates.length && filteredCandidates.length > 0}
+                          onChange={handleSelectAll}
+                          className="w-4 h-4"
+                        />
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Name
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Job Title
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Location
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Stage
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                        Action
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {filteredCandidates.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
+                          No candidates in this stage
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredCandidates.map((candidate) => (
+                        <tr key={candidate.id} className="hover:bg-gray-50">
+                          <td className="px-6 py-4">
+                            <input
+                              type="checkbox"
+                              checked={selectedCandidates.has(candidate.id)}
+                              onChange={() => handleSelectCandidate(candidate.id)}
+                              className="w-4 h-4"
+                            />
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="text-sm font-medium text-gray-900">
+                              {candidate.firstName} {candidate.lastName}
+                            </div>
+                            <div className="text-sm text-gray-500">
+                              {candidate.workEmail}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 text-sm text-gray-900">
+                            {candidate.jobTitle}
+                          </td>
+                          <td className="px-6 py-4 text-sm text-gray-500">
+                            {candidate.location}
+                          </td>
+                          <td className="px-6 py-4">
+                            {getStageBadge(candidate)}
+                          </td>
+                          <td className="px-6 py-4">
+                            {getActionButton(candidate)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      {/* Add Candidate Modal */}
+      <AddCandidateModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSubmit={handleAddCandidate}
+        isSubmitting={isSubmitting}
+      />
+
+      {/* View Candidate Modal */}
+      <ViewCandidateModal
+        isOpen={isViewModalOpen}
+        onClose={() => {
+          setIsViewModalOpen(false);
+          setSelectedViewCandidate(null);
+        }}
+        candidate={selectedViewCandidate}
+        onUpdate={handleUpdateCandidate}
+      />
+    </div>
+  );
+};

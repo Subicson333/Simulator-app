@@ -1,0 +1,14 @@
+{
+  "name": "lever-lite-backend",
+  "version": "1.0.0",
+  "description": "Lever Lite Mock App Backend",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "ts-node src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

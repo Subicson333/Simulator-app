@@ -1,0 +1,121 @@
+import express, { Request, Response, NextFunction } from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import path from 'path';
+import settingsRouter from './routes/settings';
+import mappingRouter from './routes/mapping';
+import runLogsRouter from './routes/runlogs';
+import eventsRouter from './routes/events';
+import { FileStorage } from './utils/fileStorage';
+
+dotenv.config();
+
+// Initialize file storage
+console.log('📁 Initializing file-based persistence...');
+FileStorage.readAllRecords();
+
+const app = express();
+
+// Middleware - CORS enabled for all origins
+app.use(cors({
+  origin: '*',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
+
+// Request logging for debugging
+app.use((req: Request, res: Response, next: NextFunction) => {
+  console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
+  next();
+});
+
+// Dummy login middleware
+const loginRequired = (req: Request, res: Response, next: NextFunction) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const credentials = Buffer.from(authHeader.replace('Basic ', ''), 'base64').toString('utf-8');
+  const [username, password] = credentials.split(':');
+
+  const envUsername = process.env.APP_USERNAME || 'admin';
+  const envPassword = process.env.APP_PASSWORD || 'password';
+
+  if (username === envUsername && password === envPassword) {
+    next();
+  } else {
+    res.status(401).json({ error: 'Invalid credentials' });
+  }
+};
+
+console.log('✓ File-based persistence initialized successfully');
+
+// Routes
+app.post('/api/login', (req: Request, res: Response) => {
+  try {
+    const { username, password } = req.body;
+
+    if (!username || !password) {
+      return res.status(400).json({ error: 'Username and password are required' });
+    }
+
+    const envUsername = process.env.APP_USERNAME || 'admin';
+    const envPassword = process.env.APP_PASSWORD || 'password';
+
+    if (username === envUsername && password === envPassword) {
+      res.json({
+        success: true,
+        token: Buffer.from(`${username}:${password}`).toString('base64'),
+      });
+    } else {
+      res.status(401).json({ error: 'Invalid credentials' });
+    }
+  } catch (error: any) {
+    console.error('Login error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Protected routes
+app.use('/api/settings', loginRequired, settingsRouter);
+app.use('/api/mapping', loginRequired, mappingRouter);
+app.use('/api/runlogs', loginRequired, runLogsRouter);
+app.use('/api/events', eventsRouter); // Events can be called externally without auth
+
+// Health check
+app.get('/health', (req: Request, res: Response) => {
+  res.json({ status: 'ok', persistence: 'file-based' });
+});
+
+// Serve static files from frontend build
+const frontendBuildPath = path.join(__dirname, '../../frontend/dist');
+app.use(express.static(frontendBuildPath));
+
+// Serve React app for all non-API routes
+app.get('*', (req: Request, res: Response) => {
+  res.sendFile(path.join(frontendBuildPath, 'index.html'));
+});
+
+// Global error handler - MUST be last
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+  console.error('Error:', err.message, err.stack);
+  res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
+});
+
+// Start server
+const PORT = parseInt(process.env.PORT || '5001', 10);
+const HOST = '0.0.0.0'; // Listen on all network interfaces
+
+app.listen(PORT, HOST, () => {
+  console.log(`🚀 Server running on http://0.0.0.0:${PORT}`);
+  console.log(`🌐 Network accessible - CORS enabled for all origins`);
+  console.log(`📦 Using file-based persistence (results.json)`);
+  console.log(`✓ MongoDB removed - no database dependencies`);
+});
+
+export default app;

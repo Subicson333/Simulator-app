@@ -1,0 +1,37 @@
+{
+  "mappings": [
+    {
+      "sourcePath": "hire.firstName",
+      "targetField": "summary",
+      "rules": [
+        {
+          "operation": "concat",
+          "value": " Onboarding"
+        }
+      ]
+    },
+    {
+      "sourcePath": "hire.email",
+      "targetField": "description",
+      "rules": []
+    },
+    {
+      "sourcePath": "hire.startDate",
+      "targetField": "customfield_10000",
+      "rules": [
+        {
+          "operation": "computePriorityByStartDate"
+        }
+      ]
+    },
+    {
+      "sourcePath": "hire.department",
+      "targetField": "customfield_10001",
+      "rules": [
+        {
+          "operation": "toTitleCase"
+        }
+      ]
+    }
+  ]
+}
