@@ -192,7 +192,7 @@ export const ViewCandidateModal: React.FC<ViewCandidateModalProps> = ({
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Hiring Team Contact
+                  Hiring Team Email
                 </label>
                 <input
                   type="email"
@@ -343,7 +343,12 @@ export const ViewCandidateModal: React.FC<ViewCandidateModalProps> = ({
               </button>
               <button
                 onClick={() => setIsEditing(true)}
-                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors"
+                disabled={candidate?.status === "Hired"}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                  candidate?.status === "Hired"
+                    ? "text-gray-400 bg-gray-300 cursor-not-allowed"
+                    : "text-white bg-blue-600 hover:bg-blue-700"
+                }`}
               >
                 Edit
               </button>

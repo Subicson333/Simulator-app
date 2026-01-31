@@ -1,7 +1,8 @@
 import { Router, Request, Response } from "express";
 import { mockCandidates } from "../mockData_new";
 import axios from "axios";
-import { HireEventPayload, EventDeliveryStatus, Candidate } from "../types";
+import { HireEventPayload, EventDeliveryStatus, Candidate, EnhancedHireEventPayload } from "../types";
+import { StartDateConfirmationService } from "../services/StartDateConfirmationService";
 
 const router = Router();
 
@@ -119,11 +120,19 @@ router.post("/:id/hire", async (req: Request, res: Response) => {
     return res.status(404).json({ error: "Candidate not found" });
   }
 
-  // Prepare hire event payload - mapping-app-v2 expects the raw candidate data with eventType
-  const hireEventPayload: HireEventPayload = {
-    eventType: "LEVER_HIRED",
+  // 🚀 BUILD PAYLOAD WITH REAL-TIME CONFIRMED START DATE ONLY
+  // CRITICAL: Must use confirmedStartDate (user input), never fallback to mock startDate
+  if (!candidate.confirmedStartDate) {
+    console.warn(`⚠️ WARNING: No confirmedStartDate for candidate ${candidate.id}. Will use today's date.`);
+  }
+  
+  const hireEventPayload: EnhancedHireEventPayload = {
+    eventType: "LEVER_HIRED" as const,
+    timestamp: new Date().toISOString(),
     payload: {
       candidate: candidate,
+      startDate: candidate.confirmedStartDate || new Date().toISOString().split('T')[0],
+      startDateConfirmedAt: candidate.startDateConfirmedAt || new Date().toISOString(),
     },
   };
 
@@ -147,7 +156,7 @@ router.post("/:id/hire", async (req: Request, res: Response) => {
       });
     }
 
-    // Send to mapping app
+    // Send to mapping app with enhanced payload
     try {
       const response = await axios.post(
         `${mappingAppUrl}/api/events/hire`,
@@ -162,6 +171,14 @@ router.post("/:id/hire", async (req: Request, res: Response) => {
 
       eventDeliveryStatus.lastResponse = response.data;
       eventDeliveryStatus.lastError = null;
+
+      // 🆕 Update sync status - mapping app received the payload
+      StartDateConfirmationService.updateSyncStatus(candidate.id, {
+        mappingAppSync: {
+          synced: true,
+          syncedAt: new Date().toISOString(),
+        },
+      });
 
       // Only mark as hired if event sent successfully
       candidate.status = "Hired";
@@ -181,6 +198,14 @@ router.post("/:id/hire", async (req: Request, res: Response) => {
 
       eventDeliveryStatus.lastError = errorMessage;
       eventDeliveryStatus.lastResponse = error.response?.data || null;
+
+      // 🆕 Update sync status with error
+      StartDateConfirmationService.updateSyncStatus(candidate.id, {
+        mappingAppSync: {
+          synced: false,
+          error: errorMessage,
+        },
+      });
 
       return res.status(500).json({
         success: false,
@@ -261,6 +286,100 @@ router.post("/event/retry", async (req: Request, res: Response) => {
       eventDelivery: eventDeliveryStatus,
     });
   }
+});
+
+// 🆕 Confirm real-time start date and trigger orientation scheduling
+router.post("/:id/confirm-start-date", async (req: Request, res: Response) => {
+  const candidate = mockCandidates.find((c) => c.id === req.params.id);
+  if (!candidate) {
+    return res.status(404).json({ error: "Candidate not found" });
+  }
+
+  const { startDate } = req.body;
+  if (!startDate) {
+    return res.status(400).json({ error: "Start date is required" });
+  }
+
+  // Validate date is in future
+  const selected = new Date(startDate);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (selected <= today) {
+    return res.status(400).json({ error: "Start date must be in the future" });
+  }
+
+  // Confirm start date
+  candidate.confirmedStartDate = startDate;
+  candidate.startDateConfirmedAt = new Date().toISOString();
+  
+  console.log(`✅ Start date confirmed for ${candidate.firstName} ${candidate.lastName}: ${startDate}`);
+
+  return res.json({
+    success: true,
+    message: "Start date confirmed",
+    candidate,
+    confirmedAt: candidate.startDateConfirmedAt,
+  });
+});
+
+// 🆕 Get sync status for candidate
+router.get("/:id/sync-status", (req: Request, res: Response) => {
+  const candidate = mockCandidates.find((c) => c.id === req.params.id);
+  if (!candidate) {
+    return res.status(404).json({ error: "Candidate not found" });
+  }
+
+  // Get sync status from StartDateConfirmationService
+  const syncStatus = StartDateConfirmationService.getSyncStatus(req.params.id);
+
+  return res.json({
+    candidateId: candidate.id,
+    candidateName: `${candidate.firstName} ${candidate.lastName}`,
+    startDateConfirmed: !!candidate.confirmedStartDate,
+    confirmedStartDate: candidate.confirmedStartDate,
+    syncStatus: syncStatus || {
+      candidateId: candidate.id,
+      status: "pending",
+      mappingAppSync: { synced: false },
+      jiraSync: { synced: false },
+      lastUpdated: new Date().toISOString(),
+    },
+    lastSync: eventDeliveryStatus.lastAttemptTime,
+    error: eventDeliveryStatus.lastError,
+  });
+});
+
+// 🆕 Receive sync update from Mapping App (Jira sync complete)
+router.post("/:id/sync-update", (req: Request, res: Response) => {
+  const candidate = mockCandidates.find((c) => c.id === req.params.id);
+  if (!candidate) {
+    return res.status(404).json({ error: "Candidate not found" });
+  }
+
+  const { syncType, synced, jiraKey, error } = req.body;
+  
+  console.log(`📡 Sync update received for ${candidate.firstName} ${candidate.lastName}`);
+  console.log(`   Sync Type: ${syncType}, Synced: ${synced}, JiraKey: ${jiraKey}`);
+
+  if (syncType === "jira") {
+    StartDateConfirmationService.updateSyncStatus(candidate.id, {
+      jiraSync: {
+        synced: synced || false,
+        issueKey: jiraKey,
+        syncedAt: synced ? new Date().toISOString() : undefined,
+        error: error || undefined,
+      },
+    });
+
+    console.log(`✅ Jira sync status updated for candidate ${candidate.id}`);
+  }
+
+  return res.json({
+    success: true,
+    message: "Sync status updated",
+    candidateId: candidate.id,
+  });
 });
 
 export default router;

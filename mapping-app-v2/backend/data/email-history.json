@@ -1,0 +1,74 @@
+[
+  {
+    "id": "email_1769782725002_xnvot75nr",
+    "recipientName": "Robert Taylor",
+    "recipientEmail": "robert.taylor@company.com",
+    "purpose": "orientation_invite",
+    "sentAt": "2026-01-30T14:18:45.001Z",
+    "status": "sent",
+    "candidateId": "cand-009",
+    "candidateName": "Robert Taylor",
+    "orientation_date": "2026-01-30",
+    "orientation_time": "10:00 AM",
+    "subject": "Orientation Program Schedule – Welcome to the Team!"
+  },
+  {
+    "id": "email_1769782728097_f2htp7crc",
+    "recipientName": "Hiring Manager",
+    "recipientEmail": "mukeshkannansubbaiah18@gmail.com",
+    "purpose": "notification",
+    "sentAt": "2026-01-30T14:18:48.097Z",
+    "status": "sent",
+    "candidateId": "Robert Taylor",
+    "candidateName": "Robert Taylor",
+    "subject": "Orientation Scheduled for Robert Taylor"
+  },
+  {
+    "id": "email_1769782986693_r7jskt57k",
+    "recipientName": "Amanda Anderson",
+    "recipientEmail": "subi21783@gmail.com",
+    "purpose": "orientation_invite",
+    "sentAt": "2026-01-30T14:23:06.692Z",
+    "status": "sent",
+    "candidateId": "cand-010",
+    "candidateName": "Amanda Anderson",
+    "orientation_date": "2026-01-24",
+    "orientation_time": "10:00 AM",
+    "subject": "Orientation Program Schedule – Welcome to the Team!"
+  },
+  {
+    "id": "email_1769782990060_mtot81q2n",
+    "recipientName": "Hiring Manager",
+    "recipientEmail": "mukeshkannansubbaiah18@gmail.com",
+    "purpose": "notification",
+    "sentAt": "2026-01-30T14:23:10.060Z",
+    "status": "sent",
+    "candidateId": "Amanda Anderson",
+    "candidateName": "Amanda Anderson",
+    "subject": "Orientation Scheduled for Amanda Anderson"
+  },
+  {
+    "id": "email_1769783128715_2vledwb1z",
+    "recipientName": "Christopher Thomas",
+    "recipientEmail": "subi21783@gmail.com",
+    "purpose": "orientation_invite",
+    "sentAt": "2026-01-30T14:25:28.715Z",
+    "status": "sent",
+    "candidateId": "cand-011",
+    "candidateName": "Christopher Thomas",
+    "orientation_date": "2026-02-19",
+    "orientation_time": "10:00 AM",
+    "subject": "Orientation Program Schedule – Welcome to the Team!"
+  },
+  {
+    "id": "email_1769783131882_j8s29t3zx",
+    "recipientName": "Hiring Manager",
+    "recipientEmail": "mukeshkannansubbaiah18@gmail.com",
+    "purpose": "notification",
+    "sentAt": "2026-01-30T14:25:31.880Z",
+    "status": "sent",
+    "candidateId": "Christopher Thomas",
+    "candidateName": "Christopher Thomas",
+    "subject": "Orientation Scheduled for Christopher Thomas"
+  }
+]

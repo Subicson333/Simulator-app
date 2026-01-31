@@ -8,7 +8,6 @@ const getApiBaseUrl = () => {
   }
 
   const hostname = window.location.hostname;
-  const port = window.location.port;
   
   // Priority 2: Match frontend port to backend port
   // If frontend is on localhost:3000, backend is on localhost:5000
@@ -34,7 +33,6 @@ const API_BASE_URL = getApiBaseUrl();
 // Log the API URL in development for debugging
 if (process.env.NODE_ENV === 'development') {
   console.log('🔌 API Base URL:', API_BASE_URL);
-  console.log('📍 Frontend URL:', window.location.origin);
 }
 
 const apiClient = axios.create({
@@ -67,4 +65,8 @@ export const candidatesAPI = {
   getEventStatus: (id: string) =>
     apiClient.get(`/api/candidates/${id}/event-status`),
   retryEvent: () => apiClient.post("/api/candidates/event/retry"),
+  confirmStartDate: (id: string, startDate: string) =>
+    apiClient.post(`/api/candidates/${id}/confirm-start-date`, { startDate }),
+  getSyncStatus: (id: string) =>
+    apiClient.get(`/api/candidates/${id}/sync-status`),
 };

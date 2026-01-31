@@ -7,6 +7,8 @@ import './index.css';
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then(m => ({ default: m.SettingsPage })));
 const MappingSheetPage = lazy(() => import('./pages/MappingSheetPage').then(m => ({ default: m.MappingSheetPage })));
 const RunLogsPage = lazy(() => import('./pages/RunLogsPage').then(m => ({ default: m.RunLogsPage })));
+const EmailHistoryPage = lazy(() => import('./pages/EmailHistoryPage').then(m => ({ default: m.EmailHistoryPage || m.default })));
+const SchedulingConfigurationPage = lazy(() => import('./pages/SchedulingConfigurationPage').then(m => ({ default: m.SchedulingConfigurationPage || m.default })));
 
 // Prefetch modules to preload chunks
 const prefetchPage = (pageModule: any) => {
@@ -52,6 +54,8 @@ function AppContent() {
         prefetchPage(() => import('./pages/SettingsPage'));
         prefetchPage(() => import('./pages/MappingSheetPage'));
         prefetchPage(() => import('./pages/RunLogsPage'));
+        prefetchPage(() => import('./pages/EmailHistoryPage'));
+        prefetchPage(() => import('./pages/SchedulingConfigurationPage'));
       }, 100); // Small delay to avoid blocking initial render
       
       return () => clearTimeout(timer);
@@ -69,6 +73,8 @@ function AppContent() {
           <Route path="/settings" element={<SettingsPage token={token} />} />
           <Route path="/mapping" element={<MappingSheetPage token={token} />} />
           <Route path="/logs" element={<RunLogsPage token={token} />} />
+          <Route path="/emails" element={<EmailHistoryPage token={token} />} />
+          <Route path="/scheduler" element={<SchedulingConfigurationPage token={token} />} />
           <Route path="/" element={<Navigate to="/settings" replace />} />
         </Routes>
       </Suspense>
@@ -96,6 +102,8 @@ const Layout: React.FC<LayoutProps> = ({ onLogout, children }) => {
     { path: '/settings', label: 'Settings' },
     { path: '/mapping', label: 'Mapping Sheet' },
     { path: '/logs', label: 'Run Logs' },
+    { path: '/emails', label: '📧 Email History' },
+    { path: '/scheduler', label: '📅 Scheduling' },
   ];
 
   return (
@@ -119,12 +127,16 @@ const Layout: React.FC<LayoutProps> = ({ onLogout, children }) => {
               onMouseEnter={() => handleNavHover(() => 
                 item.path === '/settings' ? import('./pages/SettingsPage')
                 : item.path === '/mapping' ? import('./pages/MappingSheetPage')
-                : import('./pages/RunLogsPage')
+                : item.path === '/logs' ? import('./pages/RunLogsPage')
+                : item.path === '/emails' ? import('./pages/EmailHistoryPage')
+                : import('./pages/SchedulingConfigurationPage')
               )}
               onTouchStart={() => handleNavHover(() => 
                 item.path === '/settings' ? import('./pages/SettingsPage')
                 : item.path === '/mapping' ? import('./pages/MappingSheetPage')
-                : import('./pages/RunLogsPage')
+                : item.path === '/logs' ? import('./pages/RunLogsPage')
+                : item.path === '/emails' ? import('./pages/EmailHistoryPage')
+                : import('./pages/SchedulingConfigurationPage')
               )}
               className={`w-full flex items-center px-4 py-3 rounded-lg transition font-medium ${
                 isActive(item.path)
@@ -156,6 +168,8 @@ const Layout: React.FC<LayoutProps> = ({ onLogout, children }) => {
             {location.pathname === '/settings' && 'Settings'}
             {location.pathname === '/mapping' && 'Mapping Sheet'}
             {location.pathname === '/logs' && 'Run Logs'}
+            {location.pathname === '/emails' && '📧 Email History'}
+            {location.pathname === '/scheduler' && '📅 Scheduling Configuration'}
           </h2>
         </div>
 

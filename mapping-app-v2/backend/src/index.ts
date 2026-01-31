@@ -6,7 +6,12 @@ import settingsRouter from './routes/settings';
 import mappingRouter from './routes/mapping';
 import runLogsRouter from './routes/runlogs';
 import eventsRouter from './routes/events';
+import orientationRouter from './routes/orientation';
+import schedulerRouter from './routes/scheduler';
 import { FileStorage } from './utils/fileStorage';
+import OrientationEmailScheduler from './services/OrientationEmailScheduler';
+import SchedulerService from './services/SchedulerService';
+import EmailService from './services/EmailService';
 
 dotenv.config();
 
@@ -87,6 +92,13 @@ app.use('/api/mapping', loginRequired, mappingRouter);
 app.use('/api/runlogs', loginRequired, runLogsRouter);
 app.use('/api/events', eventsRouter); // Events can be called externally without auth
 
+// 🆕 Email and Scheduler routes (no auth required for integration)
+app.use('/api/emails', schedulerRouter);
+app.use('/api/scheduler', schedulerRouter);
+
+// 🆕 Orientation scheduling routes (no auth required for initial schedule)
+app.use('/api/orientation', orientationRouter);
+
 // Health check
 app.get('/health', (req: Request, res: Response) => {
   res.json({ status: 'ok', persistence: 'file-based' });
@@ -116,6 +128,11 @@ app.listen(PORT, HOST, () => {
   console.log(`🌐 Network accessible - CORS enabled for all origins`);
   console.log(`📦 Using file-based persistence (results.json)`);
   console.log(`✓ MongoDB removed - no database dependencies`);
+  
+  // 🆕 Start enhanced orientation email scheduler (7-day logic)
+  console.log('\n🔄 Initializing orientation email scheduler with 7-day logic...');
+  OrientationEmailScheduler.start();
+  console.log('✅ Scheduler initialized and ready\n');
 });
 
 export default app;

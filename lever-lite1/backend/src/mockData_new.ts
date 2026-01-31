@@ -8,7 +8,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Smith",
     workEmail: "john.smith@company.com",
     personalEmail: "john.smith@gmail.com",
-    startDate: "2024-02-15",
+    
     hiringManagerEmail: "manager@company.com",
     location: "San Francisco, CA",
     jobTitle: "Senior Software Engineer",
@@ -26,7 +26,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Johnson",
     workEmail: "sarah.johnson@company.com",
     personalEmail: "sarah.j@gmail.com",
-    startDate: "2024-03-01",
+    
     hiringManagerEmail: "manager@company.com",
     location: "New York, NY",
     jobTitle: "Product Manager",
@@ -44,7 +44,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Davis",
     workEmail: "michael.davis@company.com",
     personalEmail: "michael.d@gmail.com",
-    startDate: "2024-03-10",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Austin, TX",
     jobTitle: "Data Scientist",
@@ -62,7 +62,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Lee",
     workEmail: "kevin.lee@company.com",
     personalEmail: "kevin.l@outlook.com",
-    startDate: "2024-03-15",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Seattle, WA",
     jobTitle: "Backend Developer",
@@ -81,7 +81,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Wilson",
     workEmail: "emily.wilson@company.com",
     personalEmail: "emily.w@gmail.com",
-    startDate: "2024-03-20",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Seattle, WA",
     jobTitle: "UX Designer",
@@ -99,7 +99,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Brown",
     workEmail: "david.brown@company.com",
     personalEmail: "david.b@yahoo.com",
-    startDate: "2024-03-25",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Boston, MA",
     jobTitle: "DevOps Engineer",
@@ -117,7 +117,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Martinez",
     workEmail: "jessica.martinez@company.com",
     personalEmail: "jessica.m@gmail.com",
-    startDate: "2024-04-01",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Los Angeles, CA",
     jobTitle: "Marketing Manager",
@@ -135,7 +135,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Garcia",
     workEmail: "michelle.garcia@company.com",
     personalEmail: "michelle.g@gmail.com",
-    startDate: "2024-04-05",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Dallas, TX",
     jobTitle: "Business Analyst",
@@ -153,7 +153,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Moore",
     workEmail: "thomas.moore@company.com",
     personalEmail: "thomas.m@gmail.com",
-    startDate: "2024-04-08",
+    
     hiringManagerEmail: "manager@company.com",
     location: "San Diego, CA",
     jobTitle: "QA Engineer",
@@ -172,7 +172,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Taylor",
     workEmail: "robert.taylor@company.com",
     personalEmail: "robert.t@gmail.com",
-    startDate: "2024-04-10",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Chicago, IL",
     jobTitle: "Full Stack Developer",
@@ -191,7 +191,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Anderson",
     workEmail: "amanda.anderson@company.com",
     personalEmail: "amanda.a@gmail.com",
-    startDate: "2024-04-12",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Denver, CO",
     jobTitle: "QA Engineer",
@@ -210,7 +210,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Thomas",
     workEmail: "christopher.thomas@company.com",
     personalEmail: "christopher.t@outlook.com",
-    startDate: "2024-04-15",
+    
     hiringManagerEmail: "manager@company.com",
     location: "San Jose, CA",
     jobTitle: "Cloud Architect",
@@ -229,7 +229,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Jackson",
     workEmail: "lisa.jackson@company.com",
     personalEmail: "lisa.j@gmail.com",
-    startDate: "2024-04-18",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Miami, FL",
     jobTitle: "Solutions Architect",
@@ -248,7 +248,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Robinson",
     workEmail: "william.robinson@company.com",
     personalEmail: "william.r@gmail.com",
-    startDate: "2024-04-20",
+    
     hiringManagerEmail: "manager@company.com",
     location: "San Antonio, TX",
     jobTitle: "Database Administrator",
@@ -267,7 +267,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "White",
     workEmail: "james.white@company.com",
     personalEmail: "james.w@yahoo.com",
-    startDate: "2024-04-22",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Atlanta, GA",
     jobTitle: "Security Engineer",
@@ -286,7 +286,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Harris",
     workEmail: "patricia.harris@company.com",
     personalEmail: "patricia.h@gmail.com",
-    startDate: "2024-04-25",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Phoenix, AZ",
     jobTitle: "Senior Frontend Engineer",
@@ -305,7 +305,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Martin",
     workEmail: "daniel.martin@company.com",
     personalEmail: "daniel.m@gmail.com",
-    startDate: "2024-04-28",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Portland, OR",
     jobTitle: "Machine Learning Engineer",
@@ -324,7 +324,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Lee",
     workEmail: "jennifer.lee@company.com",
     personalEmail: "jennifer.l@outlook.com",
-    startDate: "2024-05-01",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Nashville, TN",
     jobTitle: "Staff Engineer",
@@ -343,7 +343,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Clark",
     workEmail: "brian.clark@company.com",
     personalEmail: "brian.c@gmail.com",
-    startDate: "2024-05-03",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Las Vegas, NV",
     jobTitle: "Site Reliability Engineer",
@@ -362,7 +362,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Rodriguez",
     workEmail: "nancy.rodriguez@company.com",
     personalEmail: "nancy.r@gmail.com",
-    startDate: "2024-05-05",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Minneapolis, MN",
     jobTitle: "Technical Lead",
@@ -381,7 +381,7 @@ export let mockCandidates: Candidate[] = [
     lastName: "Walker",
     workEmail: "steven.walker@company.com",
     personalEmail: "steven.w@yahoo.com",
-    startDate: "2024-05-08",
+    
     hiringManagerEmail: "manager@company.com",
     location: "Tampa, FL",
     jobTitle: "HR Manager",

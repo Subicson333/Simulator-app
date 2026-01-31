@@ -1,8 +1,11 @@
 import { Router, Request, Response } from 'express';
+import axios from 'axios';
 import { MappingService } from '../services/MappingService';
 import { JiraService } from '../services/JiraService';
 import { RunLogsService } from '../services/RunLogsService';
 import { HireEventPersistence } from '../services/HireEventPersistence';
+import SchedulerService from '../services/SchedulerService';
+import EmailService from '../services/EmailService';
 
 const router = Router();
 
@@ -85,7 +88,7 @@ router.post('/hire', async (req: Request, res: Response) => {
     // Build JIRA issue payload with properly formatted fields
     const firstName = issueFields.customfield_10054 || sourceData.candidate?.firstName || '';
     const lastName = issueFields.customfield_10055 || sourceData.candidate?.lastName || '';
-    const defaultSummary = `New Hire Onboarding – ${firstName}`;
+    const defaultSummary = `New Hire Onboarding – ${firstName} ${lastName}`.trim();
 
     // Clean and format the fields for JIRA
     const fields: any = {
@@ -183,6 +186,73 @@ router.post('/hire', async (req: Request, res: Response) => {
         console.log('ℹ️ No Jira credentials, using mock key');
         onboardingIssueKey = `MOCK-${Date.now()}`;
         jiraResult = { key: onboardingIssueKey };
+      }
+
+      // 🆕 Send sync update back to Lever Lite
+      const candidateId = sourceData.candidate?.id || sourceData.id;
+      if (candidateId && !error) {
+        try {
+          const leverLiteUrl = process.env.LEVER_LITE_URL || 'http://localhost:5000';
+          await axios.post(
+            `${leverLiteUrl}/api/candidates/${candidateId}/sync-update`,
+            {
+              syncType: 'jira',
+              synced: true,
+              jiraKey: onboardingIssueKey,
+              syncedAt: new Date().toISOString(),
+            },
+            { timeout: 5000 }
+          );
+          console.log(`✅ Sync update sent to Lever Lite for candidate ${candidateId}`);
+        } catch (callbackError: any) {
+          console.warn(`⚠️ Failed to notify Lever Lite of Jira sync:`, callbackError.message);
+          // Don't fail the whole request if callback fails
+        }
+      }
+
+      // 🆕 SCHEDULE ORIENTATION EMAIL WITH 7-DAY LOGIC
+      // Extract candidate info and schedule orientation if start date exists
+      if (sourceData.candidate && sourceData.candidate.confirmedStartDate && !error) {
+        try {
+          const candidate = sourceData.candidate;
+          const candidateName = `${candidate.firstName} ${candidate.lastName}`;
+          const candidateEmail = candidate.workEmail || candidate.personalEmail;
+          const candidateLocation = candidate.location || 'Unknown';
+          const startDate = candidate.confirmedStartDate;
+
+          console.log(`\n📅 Scheduling orientation for ${candidateName}`);
+          console.log(`   Start Date: ${startDate}`);
+          console.log(`   Location: ${candidateLocation}`);
+
+          // Schedule the orientation with 7-day smart logic
+          const schedule = SchedulerService.scheduleOrientation(
+            candidateId || candidate.id,
+            candidateName,
+            candidateEmail,
+            candidateLocation,
+            startDate
+          );
+
+          console.log(`✅ Orientation scheduled: ${schedule.orientationDate} at ${schedule.orientationTime}`);
+
+          // 🎯 Smart Trigger: Only send immediately if status is "ready"
+          if (schedule.status === "ready") {
+            console.log(`\n📧 Start date within 7 days - sending orientation email immediately...`);
+            const sent = await SchedulerService.triggerOrientationNow(candidateId || candidate.id);
+
+            if (sent) {
+              console.log(`✅ Orientation email sent to ${candidateEmail}`);
+            } else {
+              console.warn(`⚠️ Failed to send orientation email immediately`);
+            }
+          } else {
+            console.log(`\n⏳ Start date > 7 days away - email will be sent automatically 7 days before start date`);
+            console.log(`   Background scheduler will process this on the due date`);
+          }
+        } catch (schedulerError: any) {
+          console.warn(`⚠️ Orientation scheduling failed:`, schedulerError.message);
+          // Don't fail the whole request if scheduling fails
+        }
       }
 
       // Update persisted event with Jira key

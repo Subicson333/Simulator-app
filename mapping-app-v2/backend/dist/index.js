@@ -11,7 +11,10 @@ const settings_1 = __importDefault(require("./routes/settings"));
 const mapping_1 = __importDefault(require("./routes/mapping"));
 const runlogs_1 = __importDefault(require("./routes/runlogs"));
 const events_1 = __importDefault(require("./routes/events"));
+const orientation_1 = __importDefault(require("./routes/orientation"));
+const scheduler_1 = __importDefault(require("./routes/scheduler"));
 const fileStorage_1 = require("./utils/fileStorage");
+const OrientationEmailScheduler_1 = __importDefault(require("./services/OrientationEmailScheduler"));
 dotenv_1.default.config();
 // Initialize file storage
 console.log('📁 Initializing file-based persistence...');
@@ -78,6 +81,11 @@ app.use('/api/settings', loginRequired, settings_1.default);
 app.use('/api/mapping', loginRequired, mapping_1.default);
 app.use('/api/runlogs', loginRequired, runlogs_1.default);
 app.use('/api/events', events_1.default); // Events can be called externally without auth
+// 🆕 Email and Scheduler routes (no auth required for integration)
+app.use('/api/emails', scheduler_1.default);
+app.use('/api/scheduler', scheduler_1.default);
+// 🆕 Orientation scheduling routes (no auth required for initial schedule)
+app.use('/api/orientation', orientation_1.default);
 // Health check
 app.get('/health', (req, res) => {
     res.json({ status: 'ok', persistence: 'file-based' });
@@ -95,13 +103,17 @@ app.use((err, req, res, next) => {
     res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
 });
 // Start server
-const PORT = process.env.PORT || 5001;
+const PORT = parseInt(process.env.PORT || '5001', 10);
 const HOST = '0.0.0.0'; // Listen on all network interfaces
 app.listen(PORT, HOST, () => {
     console.log(`🚀 Server running on http://0.0.0.0:${PORT}`);
     console.log(`🌐 Network accessible - CORS enabled for all origins`);
     console.log(`📦 Using file-based persistence (results.json)`);
     console.log(`✓ MongoDB removed - no database dependencies`);
+    // 🆕 Start enhanced orientation email scheduler (7-day logic)
+    console.log('\n🔄 Initializing orientation email scheduler with 7-day logic...');
+    OrientationEmailScheduler_1.default.start();
+    console.log('✅ Scheduler initialized and ready\n');
 });
 exports.default = app;
 //# sourceMappingURL=index.js.map

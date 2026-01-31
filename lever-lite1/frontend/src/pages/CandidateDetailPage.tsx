@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { candidatesAPI } from "../api";
 import { Candidate, EventDeliveryStatus } from "../types";
+import { HiredStartDateModal } from "../components/HiredStartDateModal";
 
 export const CandidateDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -13,12 +14,44 @@ export const CandidateDetailPage: React.FC = () => {
   const [marking, setMarking] = useState(false);
   const [error, setError] = useState("");
   const [showPayload, setShowPayload] = useState(false);
+  const [showStartDateModal, setShowStartDateModal] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<any>(null);
 
   useEffect(() => {
     if (id) {
       fetchCandidate(id);
     }
   }, [id]);
+
+  // 🆕 Poll for sync status updates after hired
+  useEffect(() => {
+    if (!candidate || candidate.status !== "Hired" || !id) return;
+
+    // Initial fetch
+    fetchSyncStatus(id);
+
+    // Poll every 2 seconds while syncing is in progress
+    const pollInterval = setInterval(async () => {
+      try {
+        const response = await candidatesAPI.getSyncStatus(id);
+        setSyncStatus(response.data);
+      } catch (err) {
+        console.error("Error polling sync status:", err);
+      }
+    }, 2000);
+
+    return () => clearInterval(pollInterval);
+  }, [candidate?.status, id]);
+
+  const fetchSyncStatus = async (candidateId: string) => {
+    try {
+      const response = await candidatesAPI.getSyncStatus(candidateId);
+      console.log("✅ Sync status fetched:", response.data);
+      setSyncStatus(response.data);
+    } catch (err: any) {
+      console.error("❌ Failed to fetch sync status:", err);
+    }
+  };
 
   const fetchCandidate = async (candidateId: string) => {
     try {
@@ -43,17 +76,33 @@ export const CandidateDetailPage: React.FC = () => {
     }
   };
 
-  const handleMarkAsHired = async () => {
+  const handleMarkAsHired = () => {
+    // Open the modal for start date selection
+    setShowStartDateModal(true);
+  };
+
+  const handleConfirmStartDate = async (startDate: string) => {
     if (!id) return;
 
     try {
       setMarking(true);
       setError("");
+
+      // First, confirm the start date
+      await candidatesAPI.confirmStartDate(id, startDate);
+
+      // Then mark as hired with the confirmed start date
       const response = await candidatesAPI.markAsHired(id);
 
       // Update candidate status
       setCandidate(response.data.candidate);
       setEventStatus(response.data.eventDelivery);
+
+      // Fetch sync status after hiring
+      await fetchSyncStatus(id);
+
+      // Close the modal
+      setShowStartDateModal(false);
     } catch (err: any) {
       const errorMsg =
         err.response?.data?.error ||
@@ -196,7 +245,7 @@ export const CandidateDetailPage: React.FC = () => {
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">
-                      Hiring Team Contact
+                      Hiring Team Email
                     </p>
                     <p className="font-medium text-gray-900">
                       {candidate.hiringTeamContact}
@@ -214,7 +263,11 @@ export const CandidateDetailPage: React.FC = () => {
                   <div>
                     <p className="text-sm text-gray-600">Start Date</p>
                     <p className="font-medium text-gray-900">
-                      {new Date(candidate.startDate).toLocaleDateString()}
+                      {candidate.confirmedStartDate 
+                        ? new Date(candidate.confirmedStartDate).toLocaleDateString()
+                        : candidate.startDate 
+                        ? new Date(candidate.startDate).toLocaleDateString()
+                        : "Not set"}
                     </p>
                   </div>
                   <div>
@@ -292,8 +345,45 @@ export const CandidateDetailPage: React.FC = () => {
                 {marking ? "Processing..." : "Mark as Hired"}
               </button>
             )}
+
+            {/* Synced Indicator */}
+            {candidate.status === "Hired" && syncStatus && (
+              <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <div className="flex items-center gap-3">
+                  {syncStatus.syncStatus?.mappingAppSync?.synced &&
+                  syncStatus.syncStatus?.jiraSync?.synced ? (
+                    <>
+                      <div className="w-4 h-4 bg-green-500 rounded-full"></div>
+                      <span className="text-lg font-medium text-green-700">
+                        Synced
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <div className="w-4 h-4 bg-yellow-500 rounded-full animate-pulse"></div>
+                      <span className="text-lg font-medium text-yellow-700">
+                        Syncing...
+                      </span>
+                    </>
+                  )}
+                </div>
+                <p className="text-sm text-gray-600 mt-2">
+                  {syncStatus.confirmedStartDate && (
+                    <>Confirmed Start Date: {new Date(syncStatus.confirmedStartDate).toLocaleDateString()}</>
+                  )}
+                </p>
+              </div>
+            )}
           </div>
         </div>
+
+        {/* Start Date Modal */}
+        <HiredStartDateModal
+          isOpen={showStartDateModal}
+          candidateName={candidate ? `${candidate.firstName} ${candidate.lastName}` : ""}
+          onConfirm={handleConfirmStartDate}
+          onCancel={() => setShowStartDateModal(false)}
+        />
 
         {/* Event Delivery Status */}
         {eventStatus && (

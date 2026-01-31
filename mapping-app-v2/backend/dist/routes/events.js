@@ -1,10 +1,16 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
+const axios_1 = __importDefault(require("axios"));
 const MappingService_1 = require("../services/MappingService");
 const JiraService_1 = require("../services/JiraService");
 const RunLogsService_1 = require("../services/RunLogsService");
 const HireEventPersistence_1 = require("../services/HireEventPersistence");
+const SchedulerService_1 = __importDefault(require("../services/SchedulerService"));
+const SlaEscalationService_1 = __importDefault(require("../services/SlaEscalationService"));
 const router = (0, express_1.Router)();
 // POST /api/events/hire
 router.post('/hire', async (req, res) => {
@@ -68,7 +74,7 @@ router.post('/hire', async (req, res) => {
         // Build JIRA issue payload with properly formatted fields
         const firstName = issueFields.customfield_10054 || sourceData.candidate?.firstName || '';
         const lastName = issueFields.customfield_10055 || sourceData.candidate?.lastName || '';
-        const defaultSummary = `New Hire Onboarding – ${firstName}`;
+        const defaultSummary = `New Hire Onboarding – ${firstName} ${lastName}`.trim();
         // Clean and format the fields for JIRA
         const fields = {
             project: {
@@ -153,6 +159,88 @@ router.post('/hire', async (req, res) => {
                 console.log('ℹ️ No Jira credentials, using mock key');
                 onboardingIssueKey = `MOCK-${Date.now()}`;
                 jiraResult = { key: onboardingIssueKey };
+            }
+            // 🆕 SLA ESCALATION CHECK - Rule 3: Start Date within 5 days
+            // Process SLA escalation if start date is within 5 days
+            if (onboardingIssueKey && sourceData.candidate && sourceData.candidate.confirmedStartDate && !error) {
+                try {
+                    const candidate = sourceData.candidate;
+                    const startDate = candidate.confirmedStartDate;
+                    // Check if escalation is needed
+                    if (SlaEscalationService_1.default.shouldEscalate(startDate)) {
+                        console.log(`\n⚠️ SLA ESCALATION TRIGGERED for ${candidate.firstName} ${candidate.lastName}`);
+                        const escalationData = {
+                            issueKey: onboardingIssueKey,
+                            issueSummary: defaultSummary,
+                            startDate: startDate,
+                            daysUntilStart: SlaEscalationService_1.default.calculateDaysUntilStart(startDate),
+                            candidateName: `${candidate.firstName} ${candidate.lastName}`,
+                            candidateEmail: candidate.workEmail || candidate.personalEmail || '',
+                            jobTitle: candidate.jobTitle || '',
+                            hiringManagerEmail: candidate.hiringManagerEmail || '',
+                        };
+                        // Process the escalation (update JIRA priority + send notifications)
+                        await SlaEscalationService_1.default.processEscalation(escalationData);
+                    }
+                }
+                catch (escalationError) {
+                    console.warn(`⚠️ SLA escalation check failed:`, escalationError.message);
+                    // Don't fail the whole request if escalation check fails
+                }
+            }
+            // 🆕 Send sync update back to Lever Lite
+            const candidateId = sourceData.candidate?.id || sourceData.id;
+            if (candidateId && !error) {
+                try {
+                    const leverLiteUrl = process.env.LEVER_LITE_URL || 'http://localhost:5000';
+                    await axios_1.default.post(`${leverLiteUrl}/api/candidates/${candidateId}/sync-update`, {
+                        syncType: 'jira',
+                        synced: true,
+                        jiraKey: onboardingIssueKey,
+                        syncedAt: new Date().toISOString(),
+                    }, { timeout: 5000 });
+                    console.log(`✅ Sync update sent to Lever Lite for candidate ${candidateId}`);
+                }
+                catch (callbackError) {
+                    console.warn(`⚠️ Failed to notify Lever Lite of Jira sync:`, callbackError.message);
+                    // Don't fail the whole request if callback fails
+                }
+            }
+            // 🆕 SCHEDULE ORIENTATION EMAIL WITH 7-DAY LOGIC
+            // Extract candidate info and schedule orientation if start date exists
+            if (sourceData.candidate && sourceData.candidate.confirmedStartDate && !error) {
+                try {
+                    const candidate = sourceData.candidate;
+                    const candidateName = `${candidate.firstName} ${candidate.lastName}`;
+                    const candidateEmail = candidate.workEmail || candidate.personalEmail;
+                    const candidateLocation = candidate.location || 'Unknown';
+                    const startDate = candidate.confirmedStartDate;
+                    console.log(`\n📅 Scheduling orientation for ${candidateName}`);
+                    console.log(`   Start Date: ${startDate}`);
+                    console.log(`   Location: ${candidateLocation}`);
+                    // Schedule the orientation with 7-day smart logic
+                    const schedule = SchedulerService_1.default.scheduleOrientation(candidateId || candidate.id, candidateName, candidateEmail, candidateLocation, startDate);
+                    console.log(`✅ Orientation scheduled: ${schedule.orientationDate} at ${schedule.orientationTime}`);
+                    // 🎯 Smart Trigger: Only send immediately if status is "ready"
+                    if (schedule.status === "ready") {
+                        console.log(`\n📧 Start date within 7 days - sending orientation email immediately...`);
+                        const sent = await SchedulerService_1.default.triggerOrientationNow(candidateId || candidate.id);
+                        if (sent) {
+                            console.log(`✅ Orientation email sent to ${candidateEmail}`);
+                        }
+                        else {
+                            console.warn(`⚠️ Failed to send orientation email immediately`);
+                        }
+                    }
+                    else {
+                        console.log(`\n⏳ Start date > 7 days away - email will be sent automatically 7 days before start date`);
+                        console.log(`   Background scheduler will process this on the due date`);
+                    }
+                }
+                catch (schedulerError) {
+                    console.warn(`⚠️ Orientation scheduling failed:`, schedulerError.message);
+                    // Don't fail the whole request if scheduling fails
+                }
             }
             // Update persisted event with Jira key
             if (persistedEvent) {

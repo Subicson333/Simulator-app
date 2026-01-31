@@ -6,6 +6,7 @@ interface AddCandidateModalProps {
   onClose: () => void;
   onSubmit: (candidate: Omit<Candidate, "id" | "status">) => void;
   isSubmitting: boolean;
+  existingCandidates?: Candidate[];
 }
 
 export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
@@ -13,6 +14,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
   onClose,
   onSubmit,
   isSubmitting,
+  existingCandidates = [],
 }) => {
   const [formData, setFormData] = useState({
     firstName: "",
@@ -73,7 +75,27 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
     if (!formData.lastName.trim()) newErrors.lastName = "Last name is required";
     if (!formData.workEmail.trim()) newErrors.workEmail = "Work email is required";
     if (!formData.jobTitle.trim()) newErrors.jobTitle = "Job title is required";
+// Check for duplicate work email
+    if (formData.workEmail.trim()) {
+      const workEmailExists = existingCandidates.some(
+        (candidate) => candidate.workEmail.toLowerCase() === formData.workEmail.toLowerCase()
+      );
+      if (workEmailExists) {
+        newErrors.workEmail = "A candidate with this work email already exists";
+      }
+    }
 
+    // Check for duplicate personal email if provided
+    if (formData.personalEmail.trim()) {
+      const personalEmailExists = existingCandidates.some(
+        (candidate) => candidate.personalEmail && candidate.personalEmail.toLowerCase() === formData.personalEmail.toLowerCase()
+      );
+      if (personalEmailExists) {
+        newErrors.personalEmail = "A candidate with this personal email already exists";
+      }
+    }
+
+    
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -173,9 +195,14 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                 name="personalEmail"
                 value={formData.personalEmail}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  errors.personalEmail ? "border-red-500" : "border-gray-300"
+                }`}
                 disabled={isSubmitting}
               />
+              {errors.personalEmail && (
+                <p className="text-red-500 text-xs mt-1">{errors.personalEmail}</p>
+              )}
             </div>
 
             <div>
@@ -206,6 +233,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                 name="startDate"
                 value={formData.startDate}
                 onChange={handleChange}
+                min={new Date().toISOString().split('T')[0]}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 disabled={isSubmitting}
               />
@@ -243,15 +271,18 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Laptop Needs
               </label>
-              <input
-                type="text"
+              <select
                 name="laptopNeeds"
                 value={formData.laptopNeeds}
                 onChange={handleChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="e.g., MacBook Pro 16-inch"
                 disabled={isSubmitting}
-              />
+              >
+                <option value="">Select laptop needs</option>
+                <option value="Standard">Standard</option>
+                <option value="High Performance">High Performance</option>
+                <option value="None">None</option>
+              </select>
             </div>
 
             <div>
@@ -309,7 +340,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
           {/* Other Fields */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Hiring Team Contact
+              Hiring Team Email
             </label>
             <input
               type="email"

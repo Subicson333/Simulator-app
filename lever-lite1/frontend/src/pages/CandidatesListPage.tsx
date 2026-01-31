@@ -1,8 +1,11 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { candidatesAPI } from "../api";
 import { Candidate } from "../types";
 import { AddCandidateModal } from "../components/AddCandidateModal";
 import { ViewCandidateModal } from "../components/ViewCandidateModal";
+import { HiredStartDateModal } from "../components/HiredStartDateModal";
+import { SyncStatusBadge } from "../components/SyncStatusBadge";
 import { useCandidates } from "../context/CandidatesContext";
 
 type MainTabType = "Lead" | "Applicant" | "Interview";
@@ -16,6 +19,8 @@ interface JobCategory {
 }
 
 export const CandidatesListPage: React.FC = () => {
+  const navigate = useNavigate();
+  
   // Use centralized candidates context
   const { 
     candidates, 
@@ -38,6 +43,10 @@ export const CandidatesListPage: React.FC = () => {
   const [selectedCandidates, setSelectedCandidates] = useState<Set<string>>(new Set());
   const [jobCategories, setJobCategories] = useState<JobCategory[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showStartDateModal, setShowStartDateModal] = useState(false);
+  const [selectedCandidateForHire, setSelectedCandidateForHire] = useState<Candidate | null>(null);
+  const [syncStatuses, setSyncStatuses] = useState<Map<string, any>>(new Map());
+  const [syncPolling, setSyncPolling] = useState<Map<string, NodeJS.Timeout>>(new Map());
 
   // Sync context error to local error
   useEffect(() => {
@@ -155,17 +164,67 @@ export const CandidatesListPage: React.FC = () => {
     }
   };
 
-  const handleMarkAsHired = async (candidateId: string) => {
+  const handleMarkAsHired = (candidateId: string) => {
+    const candidate = getCandidateById(candidateId);
+    if (candidate) {
+      setSelectedCandidateForHire(candidate);
+      setShowStartDateModal(true);
+    }
+  };
+
+  const handleConfirmStartDate = async (startDate: string) => {
+    if (!selectedCandidateForHire) return;
+
     try {
-      setError("");
-      await markCandidateAsHired(candidateId);
+      // Confirm start date
+      await candidatesAPI.confirmStartDate(selectedCandidateForHire.id, startDate);
+
+      // Mark as hired
+      const response = await candidatesAPI.markAsHired(selectedCandidateForHire.id);
+      updateCandidate(response.data.candidate);
+
+      // Start polling for sync status
+      const newSyncStatuses = new Map(syncStatuses);
+      newSyncStatuses.set(selectedCandidateForHire.id, { syncing: true });
+      setSyncStatuses(newSyncStatuses);
+
+      // Poll sync status every 2 seconds
+      const interval = setInterval(async () => {
+        try {
+          const syncResponse = await candidatesAPI.getSyncStatus(
+            selectedCandidateForHire.id
+          );
+          const updatedStatuses = new Map(syncStatuses);
+          updatedStatuses.set(selectedCandidateForHire.id, syncResponse.data);
+          setSyncStatuses(updatedStatuses);
+
+          // Stop polling when fully synced
+          if (
+            syncResponse.data.syncStatus?.mappingAppSync?.synced &&
+            syncResponse.data.syncStatus?.jiraSync?.synced
+          ) {
+            clearInterval(interval);
+            const pollIntervals = new Map(syncPolling);
+            pollIntervals.delete(selectedCandidateForHire.id);
+            setSyncPolling(pollIntervals);
+          }
+        } catch (err) {
+          console.error("Error polling sync status:", err);
+        }
+      }, 2000);
+
+      const pollIntervals = new Map(syncPolling);
+      pollIntervals.set(selectedCandidateForHire.id, interval);
+      setSyncPolling(pollIntervals);
+
+      setShowStartDateModal(false);
+      setSelectedCandidateForHire(null);
     } catch (err: any) {
       const errorMsg =
         err.response?.data?.error ||
         err.response?.data?.message ||
         "Failed to mark candidate as hired";
       setError(errorMsg);
-      console.error(err);
     }
   };
 
@@ -367,15 +426,20 @@ export const CandidatesListPage: React.FC = () => {
         </div>
       );
     } else if (candidate.status === "Hired") {
+      const syncStatus = syncStatuses.get(candidate.id);
       return (
         <div className="flex items-center gap-2">
           <button
             onClick={() => handleViewCandidate(candidate)}
-            className="bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-gray-700 transition-colors"
+            disabled={true}
+            className="bg-gray-400 text-white px-3 py-1.5 rounded text-sm font-medium cursor-not-allowed opacity-60"
           >
             View
           </button>
-          <span className="text-green-600 font-medium text-sm">✓ Hired</span>
+          <SyncStatusBadge
+            syncStatus={syncStatus}
+            isLoading={syncStatus?.syncing}
+          />
         </div>
       );
     }
@@ -828,6 +892,7 @@ export const CandidatesListPage: React.FC = () => {
         onClose={() => setIsAddModalOpen(false)}
         onSubmit={handleAddCandidate}
         isSubmitting={isSubmitting}
+        existingCandidates={candidates}
       />
 
       {/* View Candidate Modal */}
@@ -839,6 +904,21 @@ export const CandidatesListPage: React.FC = () => {
         }}
         candidate={selectedViewCandidate}
         onUpdate={handleUpdateCandidate}
+      />
+
+      {/* Hired Start Date Modal */}
+      <HiredStartDateModal
+        isOpen={showStartDateModal}
+        candidateName={
+          selectedCandidateForHire
+            ? `${selectedCandidateForHire.firstName} ${selectedCandidateForHire.lastName}`
+            : ""
+        }
+        onConfirm={handleConfirmStartDate}
+        onCancel={() => {
+          setShowStartDateModal(false);
+          setSelectedCandidateForHire(null);
+        }}
       />
     </div>
   );

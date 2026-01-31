@@ -1883,177 +1883,6 @@
     "status": "pending"
   },
   {
-    "id": "map_1769669087934_o9jkx0pis",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.firstName",
-      "targetField": "customfield_10054",
-      "rules": [
-        {
-          "operation": "trim"
-        }
-      ],
-      "id": "map_1769669087934_o9jkx0pis"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769669087934_4juhy46qn",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.lastName",
-      "targetField": "customfield_10055",
-      "rules": [],
-      "id": "map_1769669087934_4juhy46qn"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769671045552_rytxe0dr8",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.workEmail",
-      "targetField": "customfield_10079",
-      "rules": [
-        {
-          "operation": "toLowerCase"
-        }
-      ],
-      "id": "map_1769671045552_rytxe0dr8"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769671045552_v6e03mpmc",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.personalEmail",
-      "targetField": "customfield_10065",
-      "rules": [],
-      "id": "map_1769671045552_v6e03mpmc"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769671045552_487fhl4rb",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.startDate",
-      "targetField": "customfield_10051",
-      "rules": [
-        {
-          "operation": "formatDate"
-        },
-        {
-          "operation": "trim"
-        }
-      ],
-      "id": "map_1769671045552_487fhl4rb"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769671045552_06lrltyuz",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.location",
-      "targetField": "customfield_10075",
-      "rules": [],
-      "id": "map_1769671045552_06lrltyuz"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769671045552_0gk9mrrsz",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.jobTitle",
-      "targetField": "customfield_10077",
-      "rules": [],
-      "id": "map_1769671045552_0gk9mrrsz"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769671045552_vmy7evdgy",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.laptopNeeds",
-      "targetField": "customfield_10083",
-      "rules": [],
-      "id": "map_1769671045552_vmy7evdgy"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769671045552_13hvb7ne3",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.accessProfile",
-      "targetField": "customfield_10084",
-      "rules": [],
-      "id": "map_1769671045552_13hvb7ne3"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769671045552_ep1s1eblw",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.costCenter",
-      "targetField": "customfield_10080",
-      "rules": [],
-      "id": "map_1769671045552_ep1s1eblw"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769671045552_ocd0jygqh",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.hiringTeamContact",
-      "targetField": "customfield_10081",
-      "rules": [],
-      "id": "map_1769671045552_ocd0jygqh"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769671045552_bx1o9gn8l",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.citizenshipFlag",
-      "targetField": "customfield_10085",
-      "rules": [],
-      "id": "map_1769671045552_bx1o9gn8l"
-    },
-    "status": "success"
-  },
-  {
-    "id": "map_1769671045552_m8mozgm3e",
-    "type": "mapping",
-    "timestamp": "2026-01-29T14:13:37.916Z",
-    "data": {
-      "sourcePath": "candidate.itarRequired",
-      "targetField": "customfield_10088",
-      "rules": [],
-      "id": "map_1769671045552_m8mozgm3e"
-    },
-    "status": "success"
-  },
-  {
     "id": "run_1769696027176_rp7zuobjn",
     "type": "runlog",
     "timestamp": "2026-01-29T14:13:47.177Z",
@@ -2163,6 +1992,1745 @@
       "jiraResponse": {
         "key": "ITO-49",
         "id": "10147"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769773088493_99458sskk",
+    "type": "runlog",
+    "timestamp": "2026-01-30T11:38:08.494Z",
+    "data": {
+      "runId": "run_1769773088493_99458sskk",
+      "status": "success",
+      "onboardingIssueKey": "ITO-53",
+      "payloadHash": "9b0cc83ae1c6485fc51767a89481a74d3d958bedd1e9f881611efbd167160c06",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2024-04-10T00:00:00.000Z",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-53",
+        "id": "10152"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769775390728_tyg5xhf98",
+    "type": "runlog",
+    "timestamp": "2026-01-30T12:16:30.729Z",
+    "data": {
+      "runId": "run_1769775390728_tyg5xhf98",
+      "status": "success",
+      "onboardingIssueKey": "ITO-59",
+      "payloadHash": "9b0cc83ae1c6485fc51767a89481a74d3d958bedd1e9f881611efbd167160c06",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2024-04-10T00:00:00.000Z",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-59",
+        "id": "10158"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769775413658_v2rnmbpue",
+    "type": "runlog",
+    "timestamp": "2026-01-30T12:16:53.660Z",
+    "data": {
+      "runId": "run_1769775413658_v2rnmbpue",
+      "status": "success",
+      "onboardingIssueKey": "ITO-61",
+      "payloadHash": "4225ac72cc091601ced4976350e494d24c6e85e6d0ff01f86b157b261d3ff9c7",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Amanda",
+          "customfield_10054": "Amanda",
+          "customfield_10055": "Anderson",
+          "customfield_10065": "amanda.a@gmail.com",
+          "customfield_10077": "QA Engineer",
+          "customfield_10075": "Denver, CO",
+          "customfield_10080": "QA-010",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2024-04-12T00:00:00.000Z",
+          "customfield_10083": [
+            {
+              "value": "Standard"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-61",
+        "id": "10160"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769775860539_srr85fi8c",
+    "type": "runlog",
+    "timestamp": "2026-01-30T12:24:20.540Z",
+    "data": {
+      "runId": "run_1769775860539_srr85fi8c",
+      "status": "success",
+      "onboardingIssueKey": "ITO-63",
+      "payloadHash": "64ad606ef777cb7362ce8d4650200039fe3139a16e3637bb3c89004cfae559fb",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Jennifer",
+          "customfield_10054": "Jennifer",
+          "customfield_10055": "Lee",
+          "customfield_10065": "jennifer.l@outlook.com",
+          "customfield_10077": "Staff Engineer",
+          "customfield_10075": "Nashville, TN",
+          "customfield_10080": "ENG-017",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2024-05-01T00:00:00.000Z",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-63",
+        "id": "10162"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769775864736_kh971ryek",
+    "type": "runlog",
+    "timestamp": "2026-01-30T12:24:24.737Z",
+    "data": {
+      "runId": "run_1769775864736_kh971ryek",
+      "status": "success",
+      "onboardingIssueKey": "ITO-65",
+      "payloadHash": "9b0cc83ae1c6485fc51767a89481a74d3d958bedd1e9f881611efbd167160c06",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2024-04-10T00:00:00.000Z",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-65",
+        "id": "10164"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769776016810_ljfsgn2u6",
+    "type": "runlog",
+    "timestamp": "2026-01-30T12:26:56.811Z",
+    "data": {
+      "runId": "run_1769776016810_ljfsgn2u6",
+      "status": "success",
+      "onboardingIssueKey": "ITO-67",
+      "payloadHash": "9b0cc83ae1c6485fc51767a89481a74d3d958bedd1e9f881611efbd167160c06",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2024-04-10T00:00:00.000Z",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-67",
+        "id": "10166"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769776965257_db2jbmr19",
+    "type": "runlog",
+    "timestamp": "2026-01-30T12:42:45.258Z",
+    "data": {
+      "runId": "run_1769776965257_db2jbmr19",
+      "status": "success",
+      "onboardingIssueKey": "ITO-69",
+      "payloadHash": "9b0cc83ae1c6485fc51767a89481a74d3d958bedd1e9f881611efbd167160c06",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2024-04-10T00:00:00.000Z",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-69",
+        "id": "10168"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769777341563_tizbtg9jo",
+    "type": "runlog",
+    "timestamp": "2026-01-30T12:49:01.564Z",
+    "data": {
+      "runId": "run_1769777341563_tizbtg9jo",
+      "status": "success",
+      "onboardingIssueKey": "ITO-71",
+      "payloadHash": "9b0cc83ae1c6485fc51767a89481a74d3d958bedd1e9f881611efbd167160c06",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2024-04-10T00:00:00.000Z",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-71",
+        "id": "10170"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769777933125_hkm44j4lk",
+    "type": "runlog",
+    "timestamp": "2026-01-30T12:58:53.126Z",
+    "data": {
+      "runId": "run_1769777933125_hkm44j4lk",
+      "status": "success",
+      "onboardingIssueKey": "ITO-73",
+      "payloadHash": "9b0cc83ae1c6485fc51767a89481a74d3d958bedd1e9f881611efbd167160c06",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2024-04-10T00:00:00.000Z",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-73",
+        "id": "10172"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769778041463_5fbome05h",
+    "type": "runlog",
+    "timestamp": "2026-01-30T13:00:41.464Z",
+    "data": {
+      "runId": "run_1769778041463_5fbome05h",
+      "status": "success",
+      "onboardingIssueKey": "ITO-75",
+      "payloadHash": "64ad606ef777cb7362ce8d4650200039fe3139a16e3637bb3c89004cfae559fb",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Jennifer",
+          "customfield_10054": "Jennifer",
+          "customfield_10055": "Lee",
+          "customfield_10065": "jennifer.l@outlook.com",
+          "customfield_10077": "Staff Engineer",
+          "customfield_10075": "Nashville, TN",
+          "customfield_10080": "ENG-017",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2024-05-01T00:00:00.000Z",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-75",
+        "id": "10174"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769779433394_xtehwryac",
+    "type": "runlog",
+    "timestamp": "2026-01-30T13:23:53.395Z",
+    "data": {
+      "runId": "run_1769779433394_xtehwryac",
+      "status": "success",
+      "onboardingIssueKey": "ITO-77",
+      "payloadHash": "4baf1db1453d3901cf4d0102509a05d50b8469be47501fa38ea5f114449f547d",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-77",
+        "id": "10176"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769779523601_y34glswca",
+    "type": "runlog",
+    "timestamp": "2026-01-30T13:25:23.602Z",
+    "data": {
+      "runId": "run_1769779523601_y34glswca",
+      "status": "success",
+      "onboardingIssueKey": "ITO-78",
+      "payloadHash": "74789956b7bb26e2461fea1c4521f8007489aed5964d95e95eb7683b5c65d678",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Amanda",
+          "customfield_10054": "Amanda",
+          "customfield_10055": "Anderson",
+          "customfield_10065": "amanda.a@gmail.com",
+          "customfield_10077": "QA Engineer",
+          "customfield_10075": "Denver, CO",
+          "customfield_10080": "QA-010",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-04T00:00:00.000Z",
+          "customfield_10083": [
+            {
+              "value": "Standard"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-78",
+        "id": "10178"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "map_1769669087934_o9jkx0pis",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.firstName",
+      "targetField": "customfield_10054",
+      "rules": [
+        {
+          "operation": "trim"
+        }
+      ],
+      "id": "map_1769669087934_o9jkx0pis"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769669087934_4juhy46qn",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.lastName",
+      "targetField": "customfield_10055",
+      "rules": [],
+      "id": "map_1769669087934_4juhy46qn"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769671045552_rytxe0dr8",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.workEmail",
+      "targetField": "customfield_10079",
+      "rules": [
+        {
+          "operation": "toLowerCase"
+        }
+      ],
+      "id": "map_1769671045552_rytxe0dr8"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769671045552_v6e03mpmc",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.personalEmail",
+      "targetField": "customfield_10065",
+      "rules": [],
+      "id": "map_1769671045552_v6e03mpmc"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769671045552_487fhl4rb",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.confirmedStartDate",
+      "targetField": "customfield_10051",
+      "rules": [
+        {
+          "operation": "trim"
+        }
+      ],
+      "id": "map_1769671045552_487fhl4rb"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769671045552_06lrltyuz",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.location",
+      "targetField": "customfield_10075",
+      "rules": [],
+      "id": "map_1769671045552_06lrltyuz"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769671045552_0gk9mrrsz",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.jobTitle",
+      "targetField": "customfield_10077",
+      "rules": [],
+      "id": "map_1769671045552_0gk9mrrsz"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769671045552_vmy7evdgy",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.laptopNeeds",
+      "targetField": "customfield_10083",
+      "rules": [],
+      "id": "map_1769671045552_vmy7evdgy"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769671045552_13hvb7ne3",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.accessProfile",
+      "targetField": "customfield_10084",
+      "rules": [],
+      "id": "map_1769671045552_13hvb7ne3"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769671045552_ep1s1eblw",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.costCenter",
+      "targetField": "customfield_10080",
+      "rules": [],
+      "id": "map_1769671045552_ep1s1eblw"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769671045552_ocd0jygqh",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.hiringTeamContact",
+      "targetField": "customfield_10081",
+      "rules": [],
+      "id": "map_1769671045552_ocd0jygqh"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769671045552_bx1o9gn8l",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.citizenshipFlag",
+      "targetField": "customfield_10085",
+      "rules": [],
+      "id": "map_1769671045552_bx1o9gn8l"
+    },
+    "status": "success"
+  },
+  {
+    "id": "map_1769671045552_m8mozgm3e",
+    "type": "mapping",
+    "timestamp": "2026-01-30T13:27:26.900Z",
+    "data": {
+      "sourcePath": "candidate.itarRequired",
+      "targetField": "customfield_10088",
+      "rules": [],
+      "id": "map_1769671045552_m8mozgm3e"
+    },
+    "status": "success"
+  },
+  {
+    "id": "run_1769779663782_0pjq5e0yb",
+    "type": "runlog",
+    "timestamp": "2026-01-30T13:27:43.783Z",
+    "data": {
+      "runId": "run_1769779663782_0pjq5e0yb",
+      "status": "success",
+      "onboardingIssueKey": "ITO-80",
+      "payloadHash": "3955e56e5f079f5f5e05f82831cb3eba8934d8ad0ec6bd2f0811a2b56d4e091a",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Christopher",
+          "customfield_10054": "Christopher",
+          "customfield_10055": "Thomas",
+          "customfield_10065": "christopher.t@outlook.com",
+          "customfield_10077": "Cloud Architect",
+          "customfield_10075": "San Jose, CA",
+          "customfield_10080": "INFRA-011",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-03-13",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "M365"
+            },
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-80",
+        "id": "10180"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769779966252_35iwbgntt",
+    "type": "runlog",
+    "timestamp": "2026-01-30T13:32:46.253Z",
+    "data": {
+      "runId": "run_1769779966252_35iwbgntt",
+      "status": "success",
+      "onboardingIssueKey": "ITO-82",
+      "payloadHash": "836f8a53927f6ac82f1f4489cc20a979a3153b406007e2519377b4720b0e5795",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Lisa",
+          "customfield_10054": "Lisa",
+          "customfield_10055": "Jackson",
+          "customfield_10065": "lisa.j@gmail.com",
+          "customfield_10077": "Solutions Architect",
+          "customfield_10075": "Miami, FL",
+          "customfield_10080": "SOLUTIONS-012",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-03-05",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "M365"
+            },
+            {
+              "value": "Jira"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-82",
+        "id": "10182"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769780238164_b6uvqos6i",
+    "type": "runlog",
+    "timestamp": "2026-01-30T13:37:18.165Z",
+    "data": {
+      "runId": "run_1769780238164_b6uvqos6i",
+      "status": "success",
+      "onboardingIssueKey": "ITO-84",
+      "payloadHash": "0fbf45c8924fe23a3a1804244ee361ded0b79e2156b18f8b8d10ede27af7e95a",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – William",
+          "customfield_10054": "William",
+          "customfield_10055": "Robinson",
+          "customfield_10065": "abc@mail.com",
+          "customfield_10077": "Database Administrator",
+          "customfield_10075": "San Antonio, TX",
+          "customfield_10080": "INFRA-013",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-01-31",
+          "customfield_10083": [
+            {
+              "value": "Standard"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "M365"
+            },
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-84",
+        "id": "10184"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769782730787_qbgfdfuch",
+    "type": "runlog",
+    "timestamp": "2026-01-30T14:18:50.788Z",
+    "data": {
+      "runId": "run_1769782730787_qbgfdfuch",
+      "status": "success",
+      "onboardingIssueKey": "ITO-86",
+      "payloadHash": "6affb049be132426292efd3883b7ff1ff2076ad13e26609a82689394859806ce",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-06",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-86",
+        "id": "10186"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769782993345_c76u0nty1",
+    "type": "runlog",
+    "timestamp": "2026-01-30T14:23:13.347Z",
+    "data": {
+      "runId": "run_1769782993345_c76u0nty1",
+      "status": "success",
+      "onboardingIssueKey": "ITO-88",
+      "payloadHash": "8a8c5f5ca1e42aac99ccb9caa46d9123cadb1aa843f60b455d97aeb2bc7f1c4b",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Amanda",
+          "customfield_10054": "Amanda",
+          "customfield_10055": "Anderson",
+          "customfield_10065": "subi13305@gmail.com",
+          "customfield_10077": "QA Engineer",
+          "customfield_10075": "Denver, CO",
+          "customfield_10080": "QA-010",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-01-31",
+          "customfield_10083": [
+            {
+              "value": "Standard"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-88",
+        "id": "10188"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769783134506_b1xgmn9vw",
+    "type": "runlog",
+    "timestamp": "2026-01-30T14:25:34.507Z",
+    "data": {
+      "runId": "run_1769783134506_b1xgmn9vw",
+      "status": "success",
+      "onboardingIssueKey": "ITO-90",
+      "payloadHash": "c386ce9ed3c4c9741e14d07d563021e07a8ef6fe7bbfc96020f1a15ed0eb440d",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Christopher",
+          "customfield_10054": "Christopher",
+          "customfield_10055": "Thomas",
+          "customfield_10065": "christopher.t@outlook.com",
+          "customfield_10077": "Cloud Architect",
+          "customfield_10075": "San Jose, CA",
+          "customfield_10080": "INFRA-011",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-26",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "M365"
+            },
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-90",
+        "id": "10190"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769784385199_ou5qz9wgn",
+    "type": "runlog",
+    "timestamp": "2026-01-30T14:46:25.201Z",
+    "data": {
+      "runId": "run_1769784385199_ou5qz9wgn",
+      "status": "success",
+      "onboardingIssueKey": "ITO-92",
+      "payloadHash": "957dfc0ccf3265a7e628ac08c0c561cd0a4a9fcacbd4138694bacf228623e6ca",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-26",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-92",
+        "id": "10192"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769784441194_11rfk21y4",
+    "type": "runlog",
+    "timestamp": "2026-01-30T14:47:21.195Z",
+    "data": {
+      "runId": "run_1769784441194_11rfk21y4",
+      "status": "success",
+      "onboardingIssueKey": "ITO-94",
+      "payloadHash": "e31b3cf0022d5a876293c644666ca65512657f32f406ac805967168201f0448a",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Amanda",
+          "customfield_10054": "Amanda",
+          "customfield_10055": "Anderson",
+          "customfield_10065": "amanda.a@gmail.com",
+          "customfield_10077": "QA Engineer",
+          "customfield_10075": "Denver, CO",
+          "customfield_10080": "QA-010",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-02",
+          "customfield_10083": [
+            {
+              "value": "Standard"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-94",
+        "id": "10194"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769832837485_0wix8iyuf",
+    "type": "runlog",
+    "timestamp": "2026-01-31T04:13:57.487Z",
+    "data": {
+      "runId": "run_1769832837485_0wix8iyuf",
+      "status": "success",
+      "onboardingIssueKey": "ITO-96",
+      "payloadHash": "d8a8c0034f20cf5fe1a31cbe7115467dbf2f88a818bb994a7b166ef73f8e5a9a",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-04",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-96",
+        "id": "10196"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769832954944_krcuun20n",
+    "type": "runlog",
+    "timestamp": "2026-01-31T04:15:54.948Z",
+    "data": {
+      "runId": "run_1769832954944_krcuun20n",
+      "status": "success",
+      "onboardingIssueKey": "ITO-98",
+      "payloadHash": "be4a266bddb941e81fbd80127ca37e47a8496a5e73f3ec45531a4fdcb010ec13",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Amanda",
+          "customfield_10054": "Amanda",
+          "customfield_10055": "Anderson",
+          "customfield_10065": "amanda.a@gmail.com",
+          "customfield_10077": "QA Engineer",
+          "customfield_10075": "Denver, CO",
+          "customfield_10080": "QA-010",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-04",
+          "customfield_10083": [
+            {
+              "value": "Standard"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-98",
+        "id": "10198"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769836289650_6h2btnug6",
+    "type": "runlog",
+    "timestamp": "2026-01-31T05:11:29.660Z",
+    "data": {
+      "runId": "run_1769836289650_6h2btnug6",
+      "status": "success",
+      "onboardingIssueKey": "ITO-100",
+      "payloadHash": "7dd97995e6627ee9bdec3c74f8d10c6f24bfef0a8d14a6ef6e66d943ecf853b0",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-03",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-100",
+        "id": "10232"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769837906364_8jiji8pns",
+    "type": "runlog",
+    "timestamp": "2026-01-31T05:38:26.365Z",
+    "data": {
+      "runId": "run_1769837906364_8jiji8pns",
+      "status": "success",
+      "onboardingIssueKey": "ITO-102",
+      "payloadHash": "f5f799ed7f372aa2687915ab7c61132fa1903927750d65d4bade6168a45dcfae",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-18",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-102",
+        "id": "10234"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769838089096_s3ycnx5h5",
+    "type": "runlog",
+    "timestamp": "2026-01-31T05:41:29.100Z",
+    "data": {
+      "runId": "run_1769838089096_s3ycnx5h5",
+      "status": "success",
+      "onboardingIssueKey": "ITO-104",
+      "payloadHash": "820246ac222b2664e809b6fb9769c6359ee1b3b0f7e33423d30d6f00322cb82b",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Amanda",
+          "customfield_10054": "Amanda",
+          "customfield_10055": "Anderson",
+          "customfield_10065": "amanda.a@gmail.com",
+          "customfield_10077": "QA Engineer",
+          "customfield_10075": "Denver, CO",
+          "customfield_10080": "QA-010",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-05",
+          "customfield_10083": [
+            {
+              "value": "Standard"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-104",
+        "id": "10236"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769838447659_pnn8pwxyo",
+    "type": "runlog",
+    "timestamp": "2026-01-31T05:47:27.660Z",
+    "data": {
+      "runId": "run_1769838447659_pnn8pwxyo",
+      "status": "success",
+      "onboardingIssueKey": "ITO-106",
+      "payloadHash": "cb58a376609b7e0cd770bd6bc00a0eaadc90224f2f8ced67136526c2ffb5051f",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – James White",
+          "customfield_10054": "James",
+          "customfield_10055": "White",
+          "customfield_10065": "james.w@yahoo.com",
+          "customfield_10077": "Security Engineer",
+          "customfield_10075": "Atlanta, GA",
+          "customfield_10080": "SECURITY-014",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-12",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "M365"
+            },
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-106",
+        "id": "10238"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769838888762_dz1gjupd6",
+    "type": "runlog",
+    "timestamp": "2026-01-31T05:54:48.764Z",
+    "data": {
+      "runId": "run_1769838888762_dz1gjupd6",
+      "status": "success",
+      "onboardingIssueKey": "ITO-108",
+      "payloadHash": "8724edfd3fdafde0567fd3ebbca57e935334c0d0d8a4159d13fe6c703b39e632",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Robert Taylor",
+          "customfield_10054": "Robert",
+          "customfield_10055": "Taylor",
+          "customfield_10065": "robert.t@gmail.com",
+          "customfield_10077": "Full Stack Developer",
+          "customfield_10075": "Chicago, IL",
+          "customfield_10080": "ENG-009",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-13",
+          "customfield_10083": [
+            {
+              "value": "High Performance"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            },
+            {
+              "value": "VPN"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 1
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-108",
+        "id": "10240"
+      }
+    },
+    "status": "pending"
+  },
+  {
+    "id": "run_1769839801114_ie2653qil",
+    "type": "runlog",
+    "timestamp": "2026-01-31T06:10:01.115Z",
+    "data": {
+      "runId": "run_1769839801114_ie2653qil",
+      "status": "success",
+      "onboardingIssueKey": "ITO-110",
+      "payloadHash": "3d253f8efdc46962c5d684304dc67e04b3211e1bb19d72b8b6c99a7740997c27",
+      "payload": {
+        "fields": {
+          "project": {
+            "key": "ITO"
+          },
+          "issuetype": {
+            "name": "New Hire Onboarding Request"
+          },
+          "summary": "New Hire Onboarding – Amanda Anderson",
+          "customfield_10054": "Amanda",
+          "customfield_10055": "Anderson",
+          "customfield_10065": "amanda.a@gmail.com",
+          "customfield_10077": "QA Engineer",
+          "customfield_10075": "Denver, CO",
+          "customfield_10080": "QA-010",
+          "customfield_10081": "hr@company.com",
+          "customfield_10051": "2026-02-12",
+          "customfield_10083": [
+            {
+              "value": "Standard"
+            }
+          ],
+          "customfield_10084": [
+            {
+              "value": "GitHub"
+            },
+            {
+              "value": "Jira"
+            }
+          ],
+          "customfield_10085": [
+            {
+              "value": "US"
+            }
+          ],
+          "customfield_10088": 0
+        }
+      },
+      "jiraResponse": {
+        "key": "ITO-110",
+        "id": "10242"
       }
     },
     "status": "pending"

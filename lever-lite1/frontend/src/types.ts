@@ -4,7 +4,7 @@ export interface Candidate {
   lastName: string;
   workEmail: string;
   personalEmail: string;
-  startDate: string;
+  startDate?: string; // 📝 SEED ONLY - replaced by confirmedStartDate when user input provided
   hiringManagerEmail: string;
   location: string;
   jobTitle: string;
@@ -16,6 +16,9 @@ export interface Candidate {
   itarRequired: boolean;
   status: "Draft" | "Applicant" | "Interview" | "Offer" | "ReferenceCheck" | "BackgroundCheck" | "Hired" | "Rejected";
   stage?: "Recruiter Screen" | "HM Screen" | "On-site Interview" | "Panel Interview" | "Reference Check" | "Offer" | "Background Check" | "Hired";
+  // 🆕 Real-time start date capture - SOURCE OF TRUTH
+  confirmedStartDate?: string;
+  startDateConfirmedAt?: string;
 }
 
 export interface EventDeliveryStatus {
