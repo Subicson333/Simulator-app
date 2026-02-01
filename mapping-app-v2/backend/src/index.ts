@@ -8,12 +8,16 @@ import runLogsRouter from './routes/runlogs';
 import eventsRouter from './routes/events';
 import orientationRouter from './routes/orientation';
 import schedulerRouter from './routes/scheduler';
+import outlookOrientationRouter from './routes/outlookOrientation';
 import { FileStorage } from './utils/fileStorage';
 import OrientationEmailScheduler from './services/OrientationEmailScheduler';
 import SchedulerService from './services/SchedulerService';
 import EmailService from './services/EmailService';
+import OutlookOrientationScheduleJob from './jobs/OutlookOrientationScheduleJob';
+import { isMsGraphConfigured } from './config/msGraph.config';
 
-dotenv.config();
+// Load .env from parent directory (mapping-app-v2/.env)
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 // Initialize file storage
 console.log('📁 Initializing file-based persistence...');
@@ -99,6 +103,9 @@ app.use('/api/scheduler', schedulerRouter);
 // 🆕 Orientation scheduling routes (no auth required for initial schedule)
 app.use('/api/orientation', orientationRouter);
 
+// 🆕 Outlook orientation scheduling routes (new feature)
+app.use('/api/outlook-orientation', outlookOrientationRouter);
+
 // Health check
 app.get('/health', (req: Request, res: Response) => {
   res.json({ status: 'ok', persistence: 'file-based' });
@@ -133,6 +140,16 @@ app.listen(PORT, HOST, () => {
   console.log('\n🔄 Initializing orientation email scheduler with 7-day logic...');
   OrientationEmailScheduler.start();
   console.log('✅ Scheduler initialized and ready\n');
+
+  // 🆕 Start Outlook orientation scheduling job (new feature)
+  if (isMsGraphConfigured()) {
+    console.log('🔄 Initializing Outlook orientation scheduling job...');
+    OutlookOrientationScheduleJob.start();
+    console.log('✅ Outlook orientation job started (runs daily at 7:00 AM)\n');
+  } else {
+    console.log('ℹ️ Outlook orientation scheduling not configured (skipping)');
+    console.log('   Set MS_GRAPH_* environment variables to enable this feature\n');
+  }
 });
 
 export default app;

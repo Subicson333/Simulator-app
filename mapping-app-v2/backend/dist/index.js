@@ -13,9 +13,13 @@ const runlogs_1 = __importDefault(require("./routes/runlogs"));
 const events_1 = __importDefault(require("./routes/events"));
 const orientation_1 = __importDefault(require("./routes/orientation"));
 const scheduler_1 = __importDefault(require("./routes/scheduler"));
+const outlookOrientation_1 = __importDefault(require("./routes/outlookOrientation"));
 const fileStorage_1 = require("./utils/fileStorage");
 const OrientationEmailScheduler_1 = __importDefault(require("./services/OrientationEmailScheduler"));
-dotenv_1.default.config();
+const OutlookOrientationScheduleJob_1 = __importDefault(require("./jobs/OutlookOrientationScheduleJob"));
+const msGraph_config_1 = require("./config/msGraph.config");
+// Load .env from parent directory (mapping-app-v2/.env)
+dotenv_1.default.config({ path: path_1.default.resolve(__dirname, '../../.env') });
 // Initialize file storage
 console.log('📁 Initializing file-based persistence...');
 fileStorage_1.FileStorage.readAllRecords();
@@ -86,6 +90,8 @@ app.use('/api/emails', scheduler_1.default);
 app.use('/api/scheduler', scheduler_1.default);
 // 🆕 Orientation scheduling routes (no auth required for initial schedule)
 app.use('/api/orientation', orientation_1.default);
+// 🆕 Outlook orientation scheduling routes (new feature)
+app.use('/api/outlook-orientation', outlookOrientation_1.default);
 // Health check
 app.get('/health', (req, res) => {
     res.json({ status: 'ok', persistence: 'file-based' });
@@ -114,6 +120,16 @@ app.listen(PORT, HOST, () => {
     console.log('\n🔄 Initializing orientation email scheduler with 7-day logic...');
     OrientationEmailScheduler_1.default.start();
     console.log('✅ Scheduler initialized and ready\n');
+    // 🆕 Start Outlook orientation scheduling job (new feature)
+    if ((0, msGraph_config_1.isMsGraphConfigured)()) {
+        console.log('🔄 Initializing Outlook orientation scheduling job...');
+        OutlookOrientationScheduleJob_1.default.start();
+        console.log('✅ Outlook orientation job started (runs daily at 7:00 AM)\n');
+    }
+    else {
+        console.log('ℹ️ Outlook orientation scheduling not configured (skipping)');
+        console.log('   Set MS_GRAPH_* environment variables to enable this feature\n');
+    }
 });
 exports.default = app;
 //# sourceMappingURL=index.js.map

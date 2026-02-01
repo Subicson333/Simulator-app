@@ -253,6 +253,52 @@ class FileStorage {
             timestamp: record.timestamp,
         };
     }
+    /**
+     * Generic method to read a JSON file from the data directory
+     * Used for feature-specific data files (e.g., orientation scheduling, hire events)
+     *
+     * @param filename File name (without .json extension)
+     * @returns Array of records or null if file doesn't exist
+     */
+    static readFile(filename) {
+        const filepath = path.join(__dirname, '../../data', `${filename}.json`);
+        try {
+            if (!fs.existsSync(filepath)) {
+                return null;
+            }
+            const data = fs.readFileSync(filepath, 'utf-8');
+            return JSON.parse(data);
+        }
+        catch (error) {
+            console.error(`Error reading ${filename}.json:`, error);
+            return null;
+        }
+    }
+    /**
+     * Generic method to write a JSON file to the data directory
+     * Used for feature-specific data files
+     *
+     * @param filename File name (without .json extension)
+     * @param data Array of records to write
+     */
+    static writeFile(filename, data) {
+        const dataDir = path.join(__dirname, '../../data');
+        const filepath = path.join(dataDir, `${filename}.json`);
+        try {
+            // Ensure data directory exists
+            if (!fs.existsSync(dataDir)) {
+                fs.mkdirSync(dataDir, { recursive: true });
+            }
+            // Write to temp file first, then rename (atomic)
+            const tempFile = filepath + '.tmp';
+            fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), 'utf-8');
+            fs.renameSync(tempFile, filepath);
+        }
+        catch (error) {
+            console.error(`Error writing ${filename}.json:`, error);
+            throw new Error(`Failed to write ${filename}.json`);
+        }
+    }
 }
 exports.FileStorage = FileStorage;
 //# sourceMappingURL=fileStorage.js.map

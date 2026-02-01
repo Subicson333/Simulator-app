@@ -36,37 +36,50 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-const nodemailer = __importStar(require("nodemailer"));
+const microsoft_graph_client_1 = require("@microsoft/microsoft-graph-client");
+const identity_1 = require("@azure/identity");
 const EmailHistoryService_1 = __importDefault(require("./EmailHistoryService"));
-// Gmail SMTP Configuration
-const GMAIL_USER = "mukeshkannansubbaiah18@gmail.com";
-const GMAIL_PASSWORD = "ddpu wwkm rxxz jdhx"; // App-specific password
+const msGraph_config_1 = require("../config/msGraph.config");
 class EmailService {
-    constructor() {
-        this.initialized = false;
-        this.transporter = nodemailer.createTransport({
-            service: "gmail",
-            host: "smtp.gmail.com",
-            port: 587,
-            secure: false, // TLS
-            auth: {
-                user: GMAIL_USER,
-                pass: GMAIL_PASSWORD,
-            },
-        });
-        this.testConnection();
+  constructor() {
+    this.initialized = false;
+    this.initializeGraphClient();
+  }
+  /**
+   * Initialize Microsoft Graph client for sending emails
+   */
+  async initializeGraphClient() {
+    if (EmailService.graphClient) {
+      this.initialized = true;
+      return;
     }
-    async testConnection() {
-        try {
-            await this.transporter.verify();
-            this.initialized = true;
-            console.log("✅ Email service initialized successfully");
-        }
-        catch (error) {
-            console.error("❌ Email service failed to initialize:", error);
-            this.initialized = false;
-        }
+    if (!(0, msGraph_config_1.isMsGraphConfigured)()) {
+      console.error("❌ Microsoft Graph API is not configured. Please set MS_GRAPH_* environment variables.");
+      this.initialized = false;
+      return;
     }
+    const config = (0, msGraph_config_1.getMsGraphConfig)();
+    try {
+      console.log('🔐 Initializing Email Service with Microsoft Graph...');
+      // Create Azure AD client credentials
+      EmailService.credential = new identity_1.ClientSecretCredential(config.tenantId, config.clientId, config.clientSecret);
+      // Initialize Graph client with token credential
+      EmailService.graphClient = microsoft_graph_client_1.Client.initWithMiddleware({
+        authProvider: {
+          getAccessToken: async () => {
+            const tokenResponse = await EmailService.credential.getToken(config.scopes);
+            return tokenResponse.token;
+          }
+        }
+      });
+      this.initialized = true;
+      console.log("✅ Email service initialized successfully with Microsoft Graph");
+    }
+    catch (error) {
+      console.error("❌ Email service failed to initialize:", error.message);
+      this.initialized = false;
+    }
+  }
     async sendEmail(options) {
         const emailRecord = EmailHistoryService_1.default.logEmail({
             recipientName: options.recipientName,
@@ -81,40 +94,70 @@ class EmailService {
             subject: options.subject,
         });
         try {
-            if (!this.initialized) {
-                throw new Error("Email service not initialized");
-            }
-            const mailOptions = {
-                from: `"HR Team" <${GMAIL_USER}>`,
-                to: options.to,
-                subject: options.subject,
-                html: options.html,
-                attachments: options.attachments || [],
-            };
-            const info = await this.transporter.sendMail(mailOptions);
-            // Update status to sent
-            EmailHistoryService_1.default.updateStatus(emailRecord.id, "sent");
-            console.log(`✅ Email sent to ${options.to} (Message ID: ${info.messageId})`);
-            return {
-                ...emailRecord,
-                status: "sent",
-            };
+          if (!this.initialized || !EmailService.graphClient) {
+            throw new Error("Email service not initialized - Microsoft Graph client not available");
+          }
+          const config = (0, msGraph_config_1.getMsGraphConfig)();
+          const senderEmail = config.pxOpsCalendarEmail;
+          // Prepare email message for Microsoft Graph API
+          const message = {
+            subject: options.subject,
+            body: {
+              contentType: "HTML",
+              content: options.html,
+            },
+            toRecipients: [
+              {
+                emailAddress: {
+                  address: options.to,
+                  name: options.recipientName,
+                },
+              },
+            ],
+          };
+          // Add attachments if provided
+          if (options.attachments && options.attachments.length > 0) {
+            message.attachments = options.attachments.map((att) => ({
+              "@odata.type": "#microsoft.graph.fileAttachment",
+              name: att.filename,
+              contentType: att.contentType || "application/octet-stream",
+              contentBytes: Buffer.from(att.content).toString('base64'),
+            }));
+          }
+          // Send email using Microsoft Graph API
+          console.log(`📧 Sending email via Microsoft Graph from ${senderEmail} to ${options.to}...`);
+          await EmailService.graphClient
+            .api(`/users/${senderEmail}/sendMail`)
+            .post({
+            message: message,
+            saveToSentItems: true,
+          });
+          // Update status to sent
+          EmailHistoryService_1.default.updateStatus(emailRecord.id, "sent");
+          console.log(`✅ Email sent to ${options.to} via Microsoft Graph`);
+          return {
+            ...emailRecord,
+            status: "sent",
+          };
         }
         catch (error) {
-            const errorMessage = error.message || "Unknown error";
-            EmailHistoryService_1.default.updateStatus(emailRecord.id, "failed", errorMessage);
-            console.error(`❌ Failed to send email to ${options.to}:`, errorMessage);
-            return {
-                ...emailRecord,
-                status: "failed",
-                error: errorMessage,
-            };
+          const errorMessage = error.message || "Unknown error";
+          EmailHistoryService_1.default.updateStatus(emailRecord.id, "failed", errorMessage);
+          console.error(`❌ Failed to send email to ${options.to}:`, errorMessage);
+          if (error.body) {
+            console.error(`   Error details:`, JSON.stringify(error.body, null, 2));
+          }
+          return {
+            ...emailRecord,
+            status: "failed",
+            error: errorMessage,
+          };
         }
     }
     /**
      * Send orientation email to candidate
      */
-    async sendOrientationEmail(candidateEmail, candidateName, candidateId, orientationDate, orientationTime, companyName = "Our Company", hrName = "HR Team", hrEmail = "hr@company.com", timezone = "IST", calendarInviteIcs) {
+    async sendOrientationEmail(candidateEmail, candidateName, candidateId, orientationDate, orientationTime, companyName = "Our Company", hrName = "HR Team", hrEmail = "subicson.manickam@qeagle.com", timezone = "IST", calendarInviteIcs) {
         const orientationHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #2c3e50;">Orientation Program Schedule – Welcome to the Team! 🎉</h2>
@@ -251,5 +294,7 @@ class EmailService {
         return EmailHistoryService_1.default.getByCandidateId(candidateId);
     }
 }
+  EmailService.graphClient = null;
+  EmailService.credential = null;
 exports.default = new EmailService();
 //# sourceMappingURL=EmailService.js.map

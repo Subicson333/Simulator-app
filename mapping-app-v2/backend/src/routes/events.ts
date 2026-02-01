@@ -6,6 +6,9 @@ import { RunLogsService } from '../services/RunLogsService';
 import { HireEventPersistence } from '../services/HireEventPersistence';
 import SchedulerService from '../services/SchedulerService';
 import EmailService from '../services/EmailService';
+import OutlookOrientationScheduler, { NewHireData } from '../services/OutlookOrientationScheduler';
+import OutlookOrientationSchedulingModel, { OrientationSchedulingStatus } from '../models/OutlookOrientationScheduling';
+import { isMsGraphConfigured } from '../config/msGraph.config';
 
 const router = Router();
 
@@ -264,7 +267,8 @@ router.post('/hire', async (req: Request, res: Response) => {
 
           // 🎯 Smart Trigger: Only send immediately if status is "ready"
           if (schedule.status === "ready") {
-            console.log(`\n📧 Start date within 7 days - sending orientation email immediately...`);
+            const triggerDays = SchedulerService.getConfig().offsetDays ?? 7;
+            console.log(`\n📧 Start date within ${triggerDays} days - sending orientation email immediately...`);
             const sent = await SchedulerService.triggerOrientationNow(candidateId || candidate.id);
 
             if (sent) {
@@ -273,12 +277,58 @@ router.post('/hire', async (req: Request, res: Response) => {
               console.warn(`⚠️ Failed to send orientation email immediately`);
             }
           } else {
-            console.log(`\n⏳ Start date > 7 days away - email will be sent automatically 7 days before start date`);
+            const triggerDays = SchedulerService.getConfig().offsetDays ?? 7;
+            console.log(`\n⏳ Start date > ${triggerDays} days away - email will be sent automatically ${triggerDays} days before start date`);
             console.log(`   Background scheduler will process this on the due date`);
           }
         } catch (schedulerError: any) {
           console.warn(`⚠️ Orientation scheduling failed:`, schedulerError.message);
           // Don't fail the whole request if scheduling fails
+        }
+
+        // 🆕 OUTLOOK ORIENTATION SCHEDULING (NEW FEATURE)
+        // Schedule new hire to Outlook calendar orientation sessions
+        // This runs in addition to the existing email orientation scheduling
+        if (isMsGraphConfigured()) {
+          try {
+            console.log(`\n🎯 Outlook Orientation Scheduling...`);
+            
+            const candidate = sourceData.candidate;
+            const newHire: NewHireData = {
+              id: candidateId || candidate.id,
+              firstName: candidate.firstName,
+              lastName: candidate.lastName,
+              email: candidate.workEmail || candidate.personalEmail,
+              startDate: candidate.confirmedStartDate,
+              location: candidate.location,
+              timezone: candidate.timezone,
+              hiringManager: candidate.hiringManager ? {
+                name: candidate.hiringManager,
+                email: candidate.hiringManagerEmail
+              } : undefined
+            };
+
+            // Create pending scheduling record
+            OutlookOrientationSchedulingModel.create({
+              hire_id: newHire.id,
+              hire_name: `${newHire.firstName} ${newHire.lastName}`,
+              hire_email: newHire.email,
+              start_date: newHire.startDate,
+              orientation_date: '', // Will be calculated by scheduler
+              schedule_trigger_date: '', // Will be calculated by scheduler
+              status: OrientationSchedulingStatus.PENDING,
+              orientation_session_id: null,
+              outlook_event_id: null
+            });
+
+            console.log(`✅ Outlook orientation scheduling record created (pending)`);
+            console.log(`   Will be processed by daily job 7 days before start date`);
+          } catch (outlookSchedulerError: any) {
+            console.warn(`⚠️ Outlook orientation scheduling failed (non-blocking):`, outlookSchedulerError.message);
+            // Don't fail the whole request if Outlook scheduling fails
+          }
+        } else {
+          console.log(`ℹ️ Outlook orientation scheduling not configured (skipping)`);
         }
       }
 

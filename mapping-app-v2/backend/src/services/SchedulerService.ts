@@ -95,6 +95,22 @@ class SchedulerService {
     fs.writeFileSync(this.scheduleFile, JSON.stringify(schedules, null, 2));
   }
 
+  private parseDateOnly(input: string): Date {
+    if (!input) {
+      return new Date(NaN);
+    }
+
+    if (input.includes("T")) {
+      return new Date(input);
+    }
+
+    return new Date(`${input}T00:00:00Z`);
+  }
+
+  private normalizeToUTCStart(date: Date): Date {
+    return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  }
+
   /**
    * Schedule an orientation for a candidate with 7-day smart trigger logic
    * 
@@ -115,17 +131,87 @@ class SchedulerService {
     // Check if already scheduled
     const existing = schedules.find((s) => s.candidateId === candidateId);
     if (existing) {
+      const triggerDays = this.config.offsetDays ?? 7;
+
+      if (existing.startDate !== startDate) {
+        console.log(`   🔁 Existing schedule found with different start date. Updating schedule...`);
+
+        const startRaw = this.parseDateOnly(startDate);
+        if (Number.isNaN(startRaw.getTime())) {
+          throw new Error(`Invalid start date: ${startDate}`);
+        }
+
+        const start = this.normalizeToUTCStart(startRaw);
+        const todayUTC = this.normalizeToUTCStart(new Date());
+        const daysUntilStart = Math.ceil(
+          (start.getTime() - todayUTC.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        const timezoneMapping = TimezoneService.getTimezoneByLocation(candidateLocation);
+        const timezone = timezoneMapping?.timezone || "Asia/Kolkata";
+        const orientationTime = TimezoneService.getOrientationTimeInLocalTimezone(
+          this.config.baseHour,
+          timezone
+        );
+
+        const shouldSendImmediately = daysUntilStart <= triggerDays;
+
+        existing.candidateName = candidateName;
+        existing.candidateEmail = candidateEmail;
+        existing.candidateLocation = candidateLocation;
+        existing.startDate = startDate;
+        existing.orientationDate = startDate;
+        existing.orientationTime = orientationTime;
+        existing.timezone = timezone;
+        existing.status = shouldSendImmediately ? "ready" : "pending";
+        existing.scheduledAt = new Date().toISOString();
+        existing.sentAt = undefined;
+        existing.error = undefined;
+
+        this.saveSchedules(schedules);
+
+        console.log(`✅ Orientation schedule updated for ${candidateName}`);
+        console.log(`   Status: ${existing.status} ${shouldSendImmediately ? '(will send immediately)' : `(will send ${triggerDays} days before start)`}`);
+
+        return existing;
+      }
+
+      if (existing.status === "pending") {
+        const startRaw = this.parseDateOnly(existing.startDate);
+        if (!Number.isNaN(startRaw.getTime())) {
+          const start = this.normalizeToUTCStart(startRaw);
+          const todayUTC = this.normalizeToUTCStart(new Date());
+          const daysUntilStart = Math.ceil(
+            (start.getTime() - todayUTC.getTime()) / (1000 * 60 * 60 * 24)
+          );
+
+          if (daysUntilStart <= triggerDays) {
+            existing.status = "ready";
+            existing.error = undefined;
+            this.saveSchedules(schedules);
+            console.log(`✅ Orientation marked READY for ${candidateName} (within ${triggerDays} days)`);
+          }
+        }
+      }
+
       return existing;
     }
 
     // Parse dates as UTC to avoid timezone offset issues
-    const start = new Date(startDate + 'T00:00:00Z');
-    const today = new Date();
-    // Normalize today to UTC start of day
-    const todayUTC = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+    const startRaw = this.parseDateOnly(startDate);
+    if (Number.isNaN(startRaw.getTime())) {
+      throw new Error(`Invalid start date: ${startDate}`);
+    }
+
+    const start = this.normalizeToUTCStart(startRaw);
+    const todayUTC = this.normalizeToUTCStart(new Date());
 
     // Calculate days until start date
-    const daysUntilStart = Math.ceil((start.getTime() - todayUTC.getTime()) / (1000 * 60 * 60 * 24));
+    const daysUntilStart = Math.ceil(
+      (start.getTime() - todayUTC.getTime()) / (1000 * 60 * 60 * 24)
+    );
+
+    const triggerDays = this.config.offsetDays ?? 7;
 
     console.log(`\n📊 Scheduling Analysis for ${candidateName}:`);
     console.log(`   Start Date: ${startDate}`);
@@ -140,15 +226,15 @@ class SchedulerService {
     // This determines WHEN to send the email, not when orientation happens
     let shouldSendImmediately = false;
 
-    if (daysUntilStart > 7) {
-      // More than 7 days away: Email will send 7 days before start date
+    if (daysUntilStart > triggerDays) {
+      // More than N days away: Email will send N days before start date
       shouldSendImmediately = false;
-      console.log(`   ⏳ Email scheduled to send 7 days before start date`);
+      console.log(`   ⏳ Email scheduled to send ${triggerDays} days before start date`);
       console.log(`   📅 Orientation Date: ${orientationDate} (on start date)`);
     } else {
-      // 7 days or less: Send email immediately
+      // N days or less: Send email immediately
       shouldSendImmediately = true;
-      console.log(`   📧 Email will send IMMEDIATELY (start date within 7 days)`);
+      console.log(`   📧 Email will send IMMEDIATELY (start date within ${triggerDays} days)`);
       console.log(`   📅 Orientation Date: ${orientationDate} (on start date)`);
     }
 
@@ -202,8 +288,8 @@ class SchedulerService {
    */
   getDueOrientations(): ScheduledOrientation[] {
     const schedules = this.getSchedules();
-    const today = new Date();
-    const todayUTC = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+    const todayUTC = this.normalizeToUTCStart(new Date());
+    const triggerDays = this.config.offsetDays ?? 7;
 
     return schedules.filter((s) => {
       // Ready status: should send immediately
@@ -214,11 +300,16 @@ class SchedulerService {
 
       // Pending status: check if today is >= 7 days before start date
       if (s.status === "pending") {
-        const start = new Date(s.startDate + 'T00:00:00Z');
+        const startRaw = this.parseDateOnly(s.startDate);
+        if (Number.isNaN(startRaw.getTime())) {
+          return false;
+        }
+
+        const start = this.normalizeToUTCStart(startRaw);
         
-        // Calculate the send date (7 days before start)
+        // Calculate the send date (N days before start)
         const sendDate = new Date(start);
-        sendDate.setUTCDate(sendDate.getUTCDate() - 7);
+        sendDate.setUTCDate(sendDate.getUTCDate() - triggerDays);
         
         // Check if today >= send date
         const isDue = todayUTC.getTime() >= sendDate.getTime();
@@ -249,6 +340,7 @@ class SchedulerService {
         // Generate calendar invite ICS
         const calendarInvite = this.generateCalendarInvite(
           orientation.candidateName,
+          orientation.candidateEmail,
           orientation.orientationDate,
           orientation.orientationTime,
           orientation.timezone
@@ -263,7 +355,7 @@ class SchedulerService {
           orientation.orientationTime,
           "Our Company",
           "HR Team",
-          "hr@company.com",
+          "subicson.manickam@qeagle.com",
           orientation.timezone,
           calendarInvite
         );
@@ -314,6 +406,7 @@ class SchedulerService {
    */
   private generateCalendarInvite(
     candidateName: string,
+    candidateEmail: string,
     orientationDate: string,
     orientationTime: string,
     timezone: string
@@ -343,8 +436,8 @@ DTEND:${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}T${
 SUMMARY:Orientation Program - Welcome to the Team!
 DESCRIPTION:Orientation Program Schedule for ${candidateName}
 LOCATION:Office/Online
-ORGANIZER:CN=HR Team:MAILTO:hr@company.com
-ATTENDEE:CN=${candidateName}:MAILTO:${candidateName}@company.com
+ORGANIZER;CN=HR Team:MAILTO:subicson.manickam@qeagle.com
+ATTENDEE;CN="${candidateName}";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:MAILTO:${candidateEmail}
 STATUS:CONFIRMED
 SEQUENCE:0
 END:VEVENT
@@ -369,6 +462,7 @@ END:VCALENDAR`;
       // Generate calendar invite
       const calendarInvite = this.generateCalendarInvite(
         schedule.candidateName,
+        schedule.candidateEmail,
         schedule.orientationDate,
         schedule.orientationTime,
         schedule.timezone
@@ -383,7 +477,7 @@ END:VCALENDAR`;
         schedule.orientationTime,
         "Our Company",
         "HR Team",
-        "hr@company.com",
+        "subicson.manickam@qeagle.com",
         schedule.timezone,
         calendarInvite
       );

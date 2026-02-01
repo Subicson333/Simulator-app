@@ -76,5 +76,21 @@ export declare class FileStorage {
      * Update a run log
      */
     static updateRunLog(id: string, updates: Record<string, any>): Record<string, any> | null;
+    /**
+     * Generic method to read a JSON file from the data directory
+     * Used for feature-specific data files (e.g., orientation scheduling, hire events)
+     *
+     * @param filename File name (without .json extension)
+     * @returns Array of records or null if file doesn't exist
+     */
+    static readFile(filename: string): any[] | null;
+    /**
+     * Generic method to write a JSON file to the data directory
+     * Used for feature-specific data files
+     *
+     * @param filename File name (without .json extension)
+     * @param data Array of records to write
+     */
+    static writeFile(filename: string, data: any[]): void;
 }
 //# sourceMappingURL=fileStorage.d.ts.map

@@ -223,9 +223,9 @@ class SchedulerService {
         for (const orientation of dueOrientations) {
             try {
                 // Generate calendar invite ICS
-                const calendarInvite = this.generateCalendarInvite(orientation.candidateName, orientation.orientationDate, orientation.orientationTime, orientation.timezone);
+                const calendarInvite = this.generateCalendarInvite(orientation.candidateName, orientation.candidateEmail, orientation.orientationDate, orientation.orientationTime, orientation.timezone);
                 // Send orientation email to candidate
-                await EmailService_1.default.sendOrientationEmail(orientation.candidateEmail, orientation.candidateName, orientation.candidateId, orientation.orientationDate, orientation.orientationTime, "Our Company", "HR Team", "hr@company.com", orientation.timezone, calendarInvite);
+                await EmailService_1.default.sendOrientationEmail(orientation.candidateEmail, orientation.candidateName, orientation.candidateId, orientation.orientationDate, orientation.orientationTime, "Our Company", "HR Team", "subicson.manickam@qeagle.com", orientation.timezone, calendarInvite);
                 // Send notification to hiring manager
                 await EmailService_1.default.sendHiringManagerNotification("mukeshkannansubbaiah18@gmail.com", // Hardcoded hiring manager
                 "Hiring Manager", orientation.candidateName, orientation.candidateEmail, orientation.startDate, orientation.orientationDate);
@@ -259,7 +259,7 @@ class SchedulerService {
     /**
      * Generate ICS calendar invite
      */
-    generateCalendarInvite(candidateName, orientationDate, orientationTime, timezone) {
+    generateCalendarInvite(candidateName, candidateEmail, orientationDate, orientationTime, timezone) {
         // Parse time
         const [timeHour, timeMin] = orientationTime.split(":").map(Number);
         // Create date-time string (simplified - in production use proper date-time format)
@@ -278,8 +278,8 @@ DTEND:${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}T${
 SUMMARY:Orientation Program - Welcome to the Team!
 DESCRIPTION:Orientation Program Schedule for ${candidateName}
 LOCATION:Office/Online
-ORGANIZER:CN=HR Team:MAILTO:hr@company.com
-ATTENDEE:CN=${candidateName}:MAILTO:${candidateName}@company.com
+ORGANIZER;CN=HR Team:MAILTO:subicson.manickam@qeagle.com
+ATTENDEE;CN="${candidateName}";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:MAILTO:${candidateEmail}
 STATUS:CONFIRMED
 SEQUENCE:0
 END:VEVENT
@@ -298,9 +298,9 @@ END:VCALENDAR`;
         }
         try {
             // Generate calendar invite
-            const calendarInvite = this.generateCalendarInvite(schedule.candidateName, schedule.orientationDate, schedule.orientationTime, schedule.timezone);
+            const calendarInvite = this.generateCalendarInvite(schedule.candidateName, schedule.candidateEmail, schedule.orientationDate, schedule.orientationTime, schedule.timezone);
             // Send orientation email
-            await EmailService_1.default.sendOrientationEmail(schedule.candidateEmail, schedule.candidateName, schedule.candidateId, schedule.orientationDate, schedule.orientationTime, "Our Company", "HR Team", "hr@company.com", schedule.timezone, calendarInvite);
+            await EmailService_1.default.sendOrientationEmail(schedule.candidateEmail, schedule.candidateName, schedule.candidateId, schedule.orientationDate, schedule.orientationTime, "Our Company", "HR Team", "subicson.manickam@qeagle.com", schedule.timezone, calendarInvite);
             // Send notification to hiring manager
             await EmailService_1.default.sendHiringManagerNotification("mukeshkannansubbaiah18@gmail.com", "Hiring Manager", schedule.candidateName, schedule.candidateEmail, schedule.startDate, schedule.orientationDate);
             // Update status

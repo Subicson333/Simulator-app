@@ -1,9 +1,7 @@
-import * as nodemailer from "nodemailer";
+import { Client } from '@microsoft/microsoft-graph-client';
+import { ClientSecretCredential } from '@azure/identity';
 import EmailHistoryService, { EmailRecord } from "./EmailHistoryService";
-
-// Gmail SMTP Configuration
-const GMAIL_USER = "mukeshkannansubbaiah18@gmail.com";
-const GMAIL_PASSWORD = "ddpu wwkm rxxz jdhx"; // App-specific password
+import { getMsGraphConfig, isMsGraphConfigured } from '../config/msGraph.config';
 
 interface EmailOptions {
   to: string;
@@ -19,31 +17,55 @@ interface EmailOptions {
 }
 
 class EmailService {
-  private transporter: nodemailer.Transporter;
+  private static graphClient: Client | null = null;
+  private static credential: ClientSecretCredential | null = null;
   private initialized: boolean = false;
 
   constructor() {
-    this.transporter = nodemailer.createTransport({
-      service: "gmail",
-      host: "smtp.gmail.com",
-      port: 587,
-      secure: false, // TLS
-      auth: {
-        user: GMAIL_USER,
-        pass: GMAIL_PASSWORD,
-      },
-    });
-
-    this.testConnection();
+    this.initializeGraphClient();
   }
 
-  private async testConnection() {
-    try {
-      await this.transporter.verify();
+  /**
+   * Initialize Microsoft Graph client for sending emails
+   */
+  private async initializeGraphClient() {
+    if (EmailService.graphClient) {
       this.initialized = true;
-      console.log("✅ Email service initialized successfully");
-    } catch (error) {
-      console.error("❌ Email service failed to initialize:", error);
+      return;
+    }
+
+    if (!isMsGraphConfigured()) {
+      console.error("❌ Microsoft Graph API is not configured. Please set MS_GRAPH_* environment variables.");
+      this.initialized = false;
+      return;
+    }
+
+    const config = getMsGraphConfig();
+
+    try {
+      console.log('🔐 Initializing Email Service with Microsoft Graph...');
+      
+      // Create Azure AD client credentials
+      EmailService.credential = new ClientSecretCredential(
+        config.tenantId,
+        config.clientId,
+        config.clientSecret
+      );
+
+      // Initialize Graph client with token credential
+      EmailService.graphClient = Client.initWithMiddleware({
+        authProvider: {
+          getAccessToken: async () => {
+            const tokenResponse = await EmailService.credential!.getToken(config.scopes);
+            return tokenResponse.token;
+          }
+        }
+      });
+
+      this.initialized = true;
+      console.log("✅ Email service initialized successfully with Microsoft Graph");
+    } catch (error: any) {
+      console.error("❌ Email service failed to initialize:", error.message);
       this.initialized = false;
     }
   }
@@ -63,24 +85,54 @@ class EmailService {
     });
 
     try {
-      if (!this.initialized) {
-        throw new Error("Email service not initialized");
+      if (!this.initialized || !EmailService.graphClient) {
+        throw new Error("Email service not initialized - Microsoft Graph client not available");
       }
 
-      const mailOptions = {
-        from: `"HR Team" <${GMAIL_USER}>`,
-        to: options.to,
+      const config = getMsGraphConfig();
+      const senderEmail = config.pxOpsCalendarEmail;
+
+      // Prepare email message for Microsoft Graph API
+      const message: any = {
         subject: options.subject,
-        html: options.html,
-        attachments: options.attachments || [],
+        body: {
+          contentType: "HTML",
+          content: options.html,
+        },
+        toRecipients: [
+          {
+            emailAddress: {
+              address: options.to,
+              name: options.recipientName,
+            },
+          },
+        ],
       };
 
-      const info = await this.transporter.sendMail(mailOptions);
+      // Add attachments if provided
+      if (options.attachments && options.attachments.length > 0) {
+        message.attachments = options.attachments.map((att: any) => ({
+          "@odata.type": "#microsoft.graph.fileAttachment",
+          name: att.filename,
+          contentType: att.contentType || "application/octet-stream",
+          contentBytes: Buffer.from(att.content).toString('base64'),
+        }));
+      }
+
+      // Send email using Microsoft Graph API
+      console.log(`📧 Sending email via Microsoft Graph from ${senderEmail} to ${options.to}...`);
+      
+      await EmailService.graphClient
+        .api(`/users/${senderEmail}/sendMail`)
+        .post({
+          message: message,
+          saveToSentItems: true,
+        });
 
       // Update status to sent
       EmailHistoryService.updateStatus(emailRecord.id, "sent");
 
-      console.log(`✅ Email sent to ${options.to} (Message ID: ${info.messageId})`);
+      console.log(`✅ Email sent to ${options.to} via Microsoft Graph`);
 
       return {
         ...emailRecord,
@@ -90,8 +142,12 @@ class EmailService {
       const errorMessage = error.message || "Unknown error";
       EmailHistoryService.updateStatus(emailRecord.id, "failed", errorMessage);
 
+      
       console.error(`❌ Failed to send email to ${options.to}:`, errorMessage);
-
+      if (error.body) {
+        console.error(`   Error details:`, JSON.stringify(error.body, null, 2));
+      }
+      
       return {
         ...emailRecord,
         status: "failed",
@@ -111,75 +167,97 @@ class EmailService {
     orientationTime: string,
     companyName: string = "Our Company",
     hrName: string = "HR Team",
-    hrEmail: string = "hr@company.com",
+    hrEmail: string = "subicson.manickam@qeagle.com",
     timezone: string = "IST",
     calendarInviteIcs?: string
   ): Promise<EmailRecord> {
     const orientationHtml = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #2c3e50;">Orientation Program Schedule – Welcome to the Team! 🎉</h2>
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; line-height: 1.6; color: #333;">
+        <h2 style="color: #2c3e50; margin-bottom: 20px;">Welcome to ${companyName} – Orientation Program Schedule</h2>
         
         <p>Hello <strong>${candidateName}</strong>,</p>
         
-        <p>Welcome to <strong>${companyName}</strong>! We're excited to have you join us.</p>
+        <p>Welcome to <strong>${companyName}</strong>!<br/>
+        We're excited to have you join our team.</p>
         
-        <p>Please find below the orientation schedule for your first day:</p>
+        <p>Please find below the orientation program scheduled to help you get started smoothly.</p>
+        
+        <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 30px 0;" />
         
         <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3 style="color: #2c3e50;">🗓 Orientation Program – Day 1</h3>
+          <h3 style="color: #2c3e50; margin-top: 0;">🗓 Corporate Orientation Program – Day 1</h3>
           
-          <p><strong>Date:</strong> ${orientationDate}</p>
-          <p><strong>Time:</strong> ${orientationTime} (${timezone})</p>
-          <p><strong>Mode:</strong> Office / Online – Meeting Link will be shared separately</p>
+          <p style="margin: 8px 0;"><strong>Date:</strong> ${orientationDate}</p>
+          <p style="margin: 8px 0;"><strong>Time:</strong> ${orientationTime} (${timezone})</p>
+          <p style="margin: 8px 0;"><strong>Location:</strong> Office / Online Meeting Link</p>
         </div>
         
-        <h3 style="color: #2c3e50;">⏰ Schedule Breakdown</h3>
+        <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 30px 0;" />
+        
+        <h3 style="color: #2c3e50;">📋 Agenda</h3>
+        
         <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
-          <tr style="background-color: #ecf0f1;">
-            <td style="padding: 10px; border: 1px solid #bdc3c7;"><strong>Time Slot</strong></td>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;"><strong>Activity</strong></td>
+          <tr>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;"><strong>9:30 AM – 10:00 AM</strong></td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;">Check-in & Welcome Coffee</td>
           </tr>
           <tr>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">10:00 AM – 10:30 AM</td>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">Welcome Session & Company Overview</td>
-          </tr>
-          <tr style="background-color: #f8f9fa;">
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">10:30 AM – 11:15 AM</td>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">HR Policies, Benefits & Documentation</td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;"><strong>10:00 AM – 10:30 AM</strong></td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;">Company Overview & Culture</td>
           </tr>
           <tr>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">11:15 AM – 11:30 AM</td>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">Break ☕</td>
-          </tr>
-          <tr style="background-color: #f8f9fa;">
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">11:30 AM – 12:30 PM</td>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">Team Introduction & Role Expectations</td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;"><strong>10:30 AM – 11:15 AM</strong></td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;">HR Policies, Benefits & Payroll</td>
           </tr>
           <tr>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">12:30 PM – 1:30 PM</td>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">Lunch Break 🍽️</td>
-          </tr>
-          <tr style="background-color: #f8f9fa;">
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">1:30 PM – 2:30 PM</td>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">IT Setup & Tool Access Walkthrough</td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;"><strong>11:15 AM – 11:30 AM</strong></td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;">Break</td>
           </tr>
           <tr>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">2:30 PM – 3:30 PM</td>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">Project Overview & Next Steps</td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;"><strong>11:30 AM – 12:30 PM</strong></td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;">Role Expectations & Team Introduction</td>
           </tr>
-          <tr style="background-color: #f8f9fa;">
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">3:30 PM – 4:00 PM</td>
-            <td style="padding: 10px; border: 1px solid #bdc3c7;">Q&A Session 💬</td>
+          <tr>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;"><strong>12:30 PM – 1:30 PM</strong></td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;">Lunch Break</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;"><strong>1:30 PM – 2:30 PM</strong></td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;">IT Setup (Email, VPN, Tools, Security)</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;"><strong>2:30 PM – 3:15 PM</strong></td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;">Compliance & Workplace Guidelines</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;"><strong>3:15 PM – 3:45 PM</strong></td>
+            <td style="padding: 12px 10px; border-bottom: 1px solid #e0e0e0;">Project Overview & Next Steps</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 10px;"><strong>3:45 PM – 4:00 PM</strong></td>
+            <td style="padding: 12px 10px;">Q&A Session</td>
           </tr>
         </table>
         
-        <p><strong>📎 Calendar Invite:</strong> A calendar invite is attached to this email. Please accept it to add the orientation to your schedule.</p>
+        <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 30px 0;" />
         
-        <p><strong>Questions?</strong> Contact us at <a href="mailto:${hrEmail}">${hrEmail}</a></p>
+        <p style="background-color: #e8f5e9; padding: 15px; border-radius: 5px; border-left: 4px solid #4caf50;">
+          <strong>📎 Calendar Invite</strong><br/>
+          A calendar invitation is attached to this email.<br/>
+          Please accept it to add the session to your schedule.
+        </p>
         
-        <p style="margin-top: 30px; color: #7f8c8d;">Best regards,<br/>
-        <strong>${hrName}</strong><br/>
-        <strong>${companyName}</strong></p>
+        <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 30px 0;" />
+        
+        <p>If you have any questions before your start date, feel free to contact us at <a href="mailto:${hrEmail}" style="color: #2c3e50;">${hrEmail}</a>.</p>
+        
+        <p>We look forward to welcoming you!</p>
+        
+        <p style="margin-top: 30px; color: #7f8c8d;">
+          Best regards,<br/>
+          <strong>${hrName}</strong><br/>
+          <strong>${companyName}</strong>
+        </p>
       </div>
     `;
 
