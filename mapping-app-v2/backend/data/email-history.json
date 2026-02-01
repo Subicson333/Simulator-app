@@ -70,5 +70,53 @@
     "candidateId": "Christopher Thomas",
     "candidateName": "Christopher Thomas",
     "subject": "Orientation Scheduled for Christopher Thomas"
+  },
+  {
+    "id": "email_1769926649224_db6b2ee0f",
+    "recipientName": "Jennifer Lee",
+    "recipientEmail": "jennifer.lee@company.com",
+    "purpose": "orientation_invite",
+    "sentAt": "2026-02-01T06:17:29.223Z",
+    "status": "sent",
+    "candidateId": "cand-017",
+    "candidateName": "Jennifer Lee",
+    "orientation_date": "2026-02-04",
+    "orientation_time": "10:00 AM",
+    "subject": "Orientation Program Schedule – Welcome to the Team!"
+  },
+  {
+    "id": "email_1769926652500_3uzcq4uqb",
+    "recipientName": "Hiring Manager",
+    "recipientEmail": "mukeshkannansubbaiah18@gmail.com",
+    "purpose": "notification",
+    "sentAt": "2026-02-01T06:17:32.499Z",
+    "status": "sent",
+    "candidateId": "Jennifer Lee",
+    "candidateName": "Jennifer Lee",
+    "subject": "Orientation Scheduled for Jennifer Lee"
+  },
+  {
+    "id": "email_1769926654687_wa5zao61t",
+    "recipientName": "Jennifer Lee",
+    "recipientEmail": "jennifer.lee@company.com",
+    "purpose": "orientation_invite",
+    "sentAt": "2026-02-01T06:17:34.687Z",
+    "status": "sent",
+    "candidateId": "cand-017",
+    "candidateName": "Jennifer Lee",
+    "orientation_date": "2026-02-04",
+    "orientation_time": "10:00 AM",
+    "subject": "Orientation Program Schedule – Welcome to the Team!"
+  },
+  {
+    "id": "email_1769926658078_thtvd1328",
+    "recipientName": "Hiring Manager",
+    "recipientEmail": "mukeshkannansubbaiah18@gmail.com",
+    "purpose": "notification",
+    "sentAt": "2026-02-01T06:17:38.077Z",
+    "status": "sent",
+    "candidateId": "Jennifer Lee",
+    "candidateName": "Jennifer Lee",
+    "subject": "Orientation Scheduled for Jennifer Lee"
   }
 ]

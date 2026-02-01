@@ -10,7 +10,6 @@ const JiraService_1 = require("../services/JiraService");
 const RunLogsService_1 = require("../services/RunLogsService");
 const HireEventPersistence_1 = require("../services/HireEventPersistence");
 const SchedulerService_1 = __importDefault(require("../services/SchedulerService"));
-const SlaEscalationService_1 = __importDefault(require("../services/SlaEscalationService"));
 const router = (0, express_1.Router)();
 // POST /api/events/hire
 router.post('/hire', async (req, res) => {
@@ -126,6 +125,31 @@ router.post('/hire', async (req, res) => {
         if (issueFields.customfield_10088 !== undefined) {
             fields.customfield_10088 = issueFields.customfield_10088 ? 1 : 0;
         }
+        // 🆕 Handle Hiring Manager as User Picker field (customfield_10082)
+        // Jira Cloud requires accountId for User Picker fields, not email/name
+        const hiringManagerFromMappings = issueFields.customfield_10082;
+        const hiringManagerFromCandidate = sourceData.candidate?.hiringManager ||
+            sourceData.candidate?.hiringManagerAccountId;
+        const hiringManagerEmailFromCandidate = sourceData.candidate?.hiringManagerEmail ||
+            sourceData.hiringManagerEmail;
+        let hiringManagerToProcess = hiringManagerFromMappings || hiringManagerFromCandidate || hiringManagerEmailFromCandidate;
+        if (hiringManagerToProcess) {
+            const isEmail = String(hiringManagerToProcess).includes('@');
+            if (isEmail) {
+                try {
+                    const accountId = await JiraService_1.JiraService.getAccountIdByEmail(hiringManagerToProcess);
+                    if (accountId) {
+                        fields.customfield_10082 = { accountId: accountId };
+                    }
+                }
+                catch (userSearchError) {
+                    console.error(`❌ Hiring Manager lookup error: ${userSearchError.message}`);
+                }
+            }
+            else {
+                fields.customfield_10082 = { accountId: hiringManagerToProcess };
+            }
+        }
         const jiraPayload = {
             fields: fields,
         };
@@ -159,34 +183,6 @@ router.post('/hire', async (req, res) => {
                 console.log('ℹ️ No Jira credentials, using mock key');
                 onboardingIssueKey = `MOCK-${Date.now()}`;
                 jiraResult = { key: onboardingIssueKey };
-            }
-            // 🆕 SLA ESCALATION CHECK - Rule 3: Start Date within 5 days
-            // Process SLA escalation if start date is within 5 days
-            if (onboardingIssueKey && sourceData.candidate && sourceData.candidate.confirmedStartDate && !error) {
-                try {
-                    const candidate = sourceData.candidate;
-                    const startDate = candidate.confirmedStartDate;
-                    // Check if escalation is needed
-                    if (SlaEscalationService_1.default.shouldEscalate(startDate)) {
-                        console.log(`\n⚠️ SLA ESCALATION TRIGGERED for ${candidate.firstName} ${candidate.lastName}`);
-                        const escalationData = {
-                            issueKey: onboardingIssueKey,
-                            issueSummary: defaultSummary,
-                            startDate: startDate,
-                            daysUntilStart: SlaEscalationService_1.default.calculateDaysUntilStart(startDate),
-                            candidateName: `${candidate.firstName} ${candidate.lastName}`,
-                            candidateEmail: candidate.workEmail || candidate.personalEmail || '',
-                            jobTitle: candidate.jobTitle || '',
-                            hiringManagerEmail: candidate.hiringManagerEmail || '',
-                        };
-                        // Process the escalation (update JIRA priority + send notifications)
-                        await SlaEscalationService_1.default.processEscalation(escalationData);
-                    }
-                }
-                catch (escalationError) {
-                    console.warn(`⚠️ SLA escalation check failed:`, escalationError.message);
-                    // Don't fail the whole request if escalation check fails
-                }
             }
             // 🆕 Send sync update back to Lever Lite
             const candidateId = sourceData.candidate?.id || sourceData.id;

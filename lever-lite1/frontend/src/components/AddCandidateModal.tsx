@@ -241,7 +241,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Hiring Manager Email
+                Hiring Manager 
               </label>
               <input
                 type="email"

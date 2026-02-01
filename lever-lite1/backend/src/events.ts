@@ -145,6 +145,33 @@ router.post('/hire', async (req: Request, res: Response) => {
       fields.customfield_10088 = issueFields.customfield_10088 ? 1 : 0;
     }
 
+    // 🆕 Handle Hiring Manager as User Picker field (customfield_10082)
+    // Jira Cloud requires accountId for User Picker fields, not email/name
+    const hiringManagerFromMappings = issueFields.customfield_10082;
+    const hiringManagerFromCandidate = sourceData.candidate?.hiringManager || 
+                                       sourceData.candidate?.hiringManagerAccountId;
+    const hiringManagerEmailFromCandidate = sourceData.candidate?.hiringManagerEmail || 
+                                            sourceData.hiringManagerEmail;
+    
+    let hiringManagerToProcess = hiringManagerFromMappings || hiringManagerFromCandidate || hiringManagerEmailFromCandidate;
+    
+    if (hiringManagerToProcess) {
+      const isEmail = String(hiringManagerToProcess).includes('@');
+      
+      if (isEmail) {
+        try {
+          const accountId = await JiraService.getAccountIdByEmail(hiringManagerToProcess);
+          if (accountId) {
+            fields.customfield_10082 = { accountId: accountId };
+          }
+        } catch (userSearchError: any) {
+          console.error(`❌ Hiring Manager lookup error: ${userSearchError.message}`);
+        }
+      } else {
+        fields.customfield_10082 = { accountId: hiringManagerToProcess };
+      }
+    }
+
     const jiraPayload = {
       fields: fields,
     };

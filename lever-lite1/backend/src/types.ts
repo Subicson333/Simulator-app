@@ -5,7 +5,9 @@ export interface Candidate {
   workEmail: string;
   personalEmail: string;
   startDate?: string; // 📝 SEED ONLY - replaced by confirmedStartDate when user input provided
-  hiringManagerEmail: string;
+  hiringManagerEmail?: string;
+  hiringManager?: string; // Jira accountId
+  hiringManagerAccountId?: string; // Jira accountId
   location: string;
   jobTitle: string;
   laptopNeeds: string;
