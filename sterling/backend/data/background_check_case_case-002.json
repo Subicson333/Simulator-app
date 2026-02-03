@@ -1,0 +1,89 @@
+{
+  "caseId": "case-002",
+  "orderId": "case-002",
+  "candidateId": "cand-029",
+  "candidateName": "Oliver Smith",
+  "candidateEmail": "oliver.smith@company.com",
+  "startDate": "2026-02-17",
+  "checks": [
+    {
+      "checkId": "IDENTITY_VERIFICATION_1770062200002",
+      "checkType": "IDENTITY_VERIFICATION",
+      "status": "IN_PROGRESS",
+      "statusLabel": "In Progress",
+      "isRequired": true,
+      "lastUpdated": "2026-02-03T00:00:00.000Z"
+    },
+    {
+      "checkId": "CRIMINAL_HISTORY_CHECK_1770062200002",
+      "checkType": "CRIMINAL_HISTORY_CHECK",
+      "status": "IN_PROGRESS",
+      "statusLabel": "In Progress",
+      "isRequired": true,
+      "lastUpdated": "2026-02-03T00:00:00.000Z"
+    },
+    {
+      "checkId": "EMPLOYMENT_VERIFICATION_1770062200002",
+      "checkType": "EMPLOYMENT_VERIFICATION",
+      "status": "IN_PROGRESS",
+      "statusLabel": "In Progress",
+      "isRequired": true,
+      "lastUpdated": "2026-02-03T00:00:00.000Z"
+    },
+    {
+      "checkId": "EDUCATION_VERIFICATION_1770062200002",
+      "checkType": "EDUCATION_VERIFICATION",
+      "status": "IN_PROGRESS",
+      "statusLabel": "In Progress",
+      "isRequired": false,
+      "lastUpdated": "2026-02-03T00:00:00.000Z"
+    },
+    {
+      "checkId": "RIGHT_TO_WORK_1770062200002",
+      "checkType": "RIGHT_TO_WORK",
+      "status": "IN_PROGRESS",
+      "statusLabel": "In Progress",
+      "isRequired": true,
+      "lastUpdated": "2026-02-03T00:00:00.000Z"
+    }
+  ],
+  "overallStatus": "IN_PROGRESS",
+  "overallScore": "PENDING",
+  "adminDecision": "IN_PROGRESS",
+  "owner": "manager@company.com",
+  "slaRisk": false,
+  "createdAt": "2026-02-03T00:00:00.000Z",
+  "updatedAt": "2026-02-03T00:00:00.000Z",
+  "timeline": [
+    {
+      "id": "evt-1770062200004",
+      "timestamp": "2026-02-03T00:00:00.000Z",
+      "eventType": "CREATED",
+      "title": "Background check order created",
+      "description": "Case created for Oliver Smith",
+      "actor": "manager@company.com"
+    },
+    {
+      "id": "evt-1770062200005",
+      "timestamp": "2026-02-03T00:00:00.000Z",
+      "eventType": "STATUS_CHANGE",
+      "title": "Status: New",
+      "description": "Awaiting invitations to be sent to candidate",
+      "actor": "system"
+    },
+    {
+      "id": "evt-1770062200006",
+      "timestamp": "2026-02-03T00:00:00.000Z",
+      "eventType": "STATUS_CHANGE",
+      "title": "Received from Lever Lite",
+      "description": "Role: DevOps Engineer, Location: Denver, CO",
+      "actor": "lever-lite",
+      "metadata": {
+        "role": "DevOps Engineer",
+        "location": "Denver, CO",
+        "source": "lever-lite"
+      }
+    }
+  ],
+  "securityClassification": "SENSITIVE"
+}

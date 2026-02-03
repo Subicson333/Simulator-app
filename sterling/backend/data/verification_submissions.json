@@ -1,0 +1,256 @@
+{
+  "submissions": [
+    {
+      "caseId": "case-002",
+      "submittedAt": "2026-02-02T19:32:52.631Z",
+      "submittedBy": "admin@company.com",
+      "verifications": [
+        {
+          "type": "Identity Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Criminal History Check",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Employment Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Education Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Right to Work Eligibility (I-9)",
+          "status": "Clear",
+          "comment": null
+        }
+      ],
+      "candidateId": "cand-023",
+      "verificationStatus": "PENDING",
+      "candidateName": "Monica Geller",
+      "candidateEmail": "monica.geller@company.com"
+    },
+    {
+      "caseId": "case-002",
+      "submittedAt": "2026-02-02T19:34:38.952Z",
+      "submittedBy": "admin@company.com",
+      "verifications": [
+        {
+          "type": "Identity Verification",
+          "status": "Not Clear",
+          "comment": "fake id"
+        },
+        {
+          "type": "Criminal History Check",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Employment Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Education Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Right to Work Eligibility (I-9)",
+          "status": "Clear",
+          "comment": null
+        }
+      ],
+      "candidateId": "cand-024",
+      "verificationStatus": "PENDING",
+      "candidateName": "Chandler Bing",
+      "candidateEmail": "chandler.bing@company.com"
+    },
+    {
+      "caseId": "case-002",
+      "submittedAt": "2026-02-02T19:45:54.637Z",
+      "submittedBy": "admin@company.com",
+      "verifications": [
+        {
+          "type": "Identity Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Criminal History Check",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Employment Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Education Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Right to Work Eligibility (I-9)",
+          "status": "Clear",
+          "comment": null
+        }
+      ],
+      "candidateId": "cand-026",
+      "verificationStatus": "PENDING",
+      "candidateName": "Phoebe Buffay",
+      "candidateEmail": "phoebe.buffay@company.com"
+    },
+    {
+      "caseId": "case-006",
+      "submittedAt": "2026-02-02T20:07:33.872Z",
+      "submittedBy": "admin@company.com",
+      "verifications": [
+        {
+          "type": "Identity Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Criminal History Check",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Employment Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Education Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Right to Work Eligibility (I-9)",
+          "status": "Clear",
+          "comment": null
+        }
+      ],
+      "candidateId": "cand-025",
+      "verificationStatus": "PENDING",
+      "candidateName": "Joey Tribbiani",
+      "candidateEmail": "joey.tribbiani@company.com"
+    },
+    {
+      "caseId": "case-008",
+      "submittedAt": "2026-02-02T20:39:05.732Z",
+      "submittedBy": "admin@company.com",
+      "verifications": [
+        {
+          "type": "Identity Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Criminal History Check",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Employment Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Education Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Right to Work Eligibility (I-9)",
+          "status": "Clear",
+          "comment": null
+        }
+      ],
+      "candidateId": "cand-023",
+      "verificationStatus": "PENDING",
+      "candidateName": "Monica Geller",
+      "candidateEmail": "suryaprabaaero@gmail.com"
+    },
+    {
+      "caseId": "case-007",
+      "submittedAt": "2026-02-03T05:03:01.374Z",
+      "submittedBy": "admin@company.com",
+      "verifications": [
+        {
+          "type": "Identity Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Criminal History Check",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Employment Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Education Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Right to Work Eligibility (I-9)",
+          "status": "Clear",
+          "comment": null
+        }
+      ],
+      "candidateId": "cand-028",
+      "verificationStatus": "PENDING",
+      "candidateName": "Emma Watson",
+      "candidateEmail": "emma.watson@company.com"
+    },
+    {
+      "caseId": "case-003",
+      "submittedAt": "2026-02-03T05:04:01.746Z",
+      "submittedBy": "admin@company.com",
+      "verifications": [
+        {
+          "type": "Identity Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Criminal History Check",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Employment Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Education Verification",
+          "status": "Clear",
+          "comment": null
+        },
+        {
+          "type": "Right to Work Eligibility (I-9)",
+          "status": "Clear",
+          "comment": null
+        }
+      ],
+      "candidateId": "cand-030",
+      "verificationStatus": "PENDING",
+      "candidateName": "Sophia Johnson",
+      "candidateEmail": "sophia.johnson@company.com"
+    }
+  ]
+}

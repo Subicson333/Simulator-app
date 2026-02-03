@@ -1,0 +1,109 @@
+{
+  "caseId": "case-008",
+  "orderId": "case-008",
+  "candidateId": "cand-023",
+  "candidateName": "Monica Geller",
+  "candidateEmail": "suryaprabaaero@gmail.com",
+  "startDate": "2026-02-05",
+  "checks": [
+    {
+      "checkId": "IDENTITY_VERIFICATION_1770064704082",
+      "checkType": "IDENTITY_VERIFICATION",
+      "status": "COMPLETED_CLEAR",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:38:24.082Z",
+      "completedAt": "2026-02-02T20:39:05.756Z",
+      "updatedAt": "2026-02-02T20:39:05.756Z"
+    },
+    {
+      "checkId": "CRIMINAL_HISTORY_CHECK_1770064704082",
+      "checkType": "CRIMINAL_HISTORY_CHECK",
+      "status": "COMPLETED_CLEAR",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:38:24.082Z",
+      "completedAt": "2026-02-02T20:39:05.756Z",
+      "updatedAt": "2026-02-02T20:39:05.757Z"
+    },
+    {
+      "checkId": "EMPLOYMENT_VERIFICATION_1770064704082",
+      "checkType": "EMPLOYMENT_VERIFICATION",
+      "status": "COMPLETED_CLEAR",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:38:24.082Z",
+      "completedAt": "2026-02-02T20:39:05.757Z",
+      "updatedAt": "2026-02-02T20:39:05.757Z"
+    },
+    {
+      "checkId": "EDUCATION_VERIFICATION_1770064704082",
+      "checkType": "EDUCATION_VERIFICATION",
+      "status": "COMPLETED_CLEAR",
+      "statusLabel": "Not Started",
+      "isRequired": false,
+      "lastUpdated": "2026-02-02T20:38:24.082Z",
+      "completedAt": "2026-02-02T20:39:05.757Z",
+      "updatedAt": "2026-02-02T20:39:05.757Z"
+    },
+    {
+      "checkId": "RIGHT_TO_WORK_1770064704082",
+      "checkType": "RIGHT_TO_WORK",
+      "status": "NEW",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:38:24.082Z"
+    }
+  ],
+  "overallStatus": "COMPLETED_CLEAR",
+  "overallScore": "PENDING",
+  "adminDecision": "IN_PROGRESS",
+  "owner": "manager@company.com",
+  "slaRisk": true,
+  "createdAt": "2026-02-02T20:38:24.082Z",
+  "updatedAt": "2026-02-02T20:39:05.757Z",
+  "timeline": [
+    {
+      "id": "evt-1770064704082",
+      "timestamp": "2026-02-02T20:38:24.082Z",
+      "eventType": "CREATED",
+      "title": "Background check order created",
+      "description": "Case created for Monica Geller",
+      "actor": "manager@company.com"
+    },
+    {
+      "id": "evt-1770064704083",
+      "timestamp": "2026-02-02T20:38:24.082Z",
+      "eventType": "STATUS_CHANGE",
+      "title": "Status: New",
+      "description": "Awaiting invitations to be sent to candidate",
+      "actor": "system"
+    },
+    {
+      "id": "evt-1770064704082",
+      "timestamp": "2026-02-02T20:38:24.082Z",
+      "eventType": "STATUS_CHANGE",
+      "title": "Received from Lever Lite",
+      "description": "Role: Full Stack Developer, Location: Chicago, IL",
+      "actor": "lever-lite",
+      "metadata": {
+        "role": "Full Stack Developer",
+        "location": "Chicago, IL",
+        "source": "lever-lite"
+      }
+    },
+    {
+      "id": "evt-1770064745757",
+      "timestamp": "2026-02-02T20:39:05.757Z",
+      "eventType": "STATUS_CHANGE",
+      "title": "Verification review submitted",
+      "description": "Case status updated to COMPLETED_CLEAR. 5 check(s) reviewed.",
+      "actor": "admin@company.com",
+      "metadata": {
+        "verificationCount": 5,
+        "newStatus": "COMPLETED_CLEAR"
+      }
+    }
+  ],
+  "securityClassification": "SENSITIVE"
+}

@@ -9,7 +9,7 @@ import { SyncStatusBadge } from "../components/SyncStatusBadge";
 import { useCandidates } from "../context/CandidatesContext";
 
 type MainTabType = "Lead" | "Applicant" | "Interview";
-type InterviewSubStageType = "All Interview" | "Recruiter Screen" | "HM Screen" | "On-site Interview" | "Panel Interview" | "Reference Check" | "Offer" | "Background Check" | "Hired";
+type InterviewSubStageType = "All Interview" | "Offer" | "Background Check" | "Hired";
 
 interface JobCategory {
   name: string;
@@ -47,6 +47,14 @@ export const CandidatesListPage: React.FC = () => {
   const [selectedCandidateForHire, setSelectedCandidateForHire] = useState<Candidate | null>(null);
   const [syncStatuses, setSyncStatuses] = useState<Map<string, any>>(new Map());
   const [syncPolling, setSyncPolling] = useState<Map<string, NodeJS.Timeout>>(new Map());
+  const [bgvStatuses, setBgvStatuses] = useState<Map<string, any>>(new Map());
+  const [movingToBgv, setMovingToBgv] = useState<Set<string>>(new Set());
+  const [autoHiredCandidates, setAutoHiredCandidates] = useState<Set<string>>(() => {
+    // Load persisted auto-hired candidates from localStorage to prevent re-triggering on refresh
+    const stored = localStorage.getItem('lever-lite-auto-hired-candidates');
+    return stored ? new Set(JSON.parse(stored)) : new Set();
+  });
+  const [autoHiringInProgress, setAutoHiringInProgress] = useState<Set<string>>(new Set());
 
   // Sync context error to local error
   useEffect(() => {
@@ -54,6 +62,144 @@ export const CandidatesListPage: React.FC = () => {
       setError(contextError);
     }
   }, [contextError]);
+
+  // Fetch BGV status for Interview tab candidates
+  useEffect(() => {
+    const fetchBgvStatuses = async () => {
+      if (activeTab === "Interview" && candidates.length > 0) {
+        const interviewCandidates = candidates.filter(c => c.status === "Interview");
+        
+        for (const candidate of interviewCandidates) {
+          try {
+            const response = await candidatesAPI.getBgvStatus(candidate.id);
+            setBgvStatuses(prev => new Map(prev).set(candidate.id, response.data));
+          } catch (error) {
+            console.log(`No BGV status found for ${candidate.id}, defaulting to PENDING`);
+            setBgvStatuses(prev => new Map(prev).set(candidate.id, { bgvStatus: "PENDING" }));
+          }
+        }
+      }
+    };
+
+    fetchBgvStatuses();
+    
+    // Poll BGV status every 5 seconds to detect changes from Verify App
+    const pollInterval = setInterval(fetchBgvStatuses, 5000);
+    return () => clearInterval(pollInterval);
+  }, [activeTab, candidates]);
+
+  // Persist auto-hired candidates to localStorage
+  useEffect(() => {
+    localStorage.setItem('lever-lite-auto-hired-candidates', JSON.stringify(Array.from(autoHiredCandidates)));
+  }, [autoHiredCandidates]);
+
+  // AUTO-TRIGGER HIRING: When BGV status becomes COMPLETED_CLEAR
+  // Fully automated - no modal interaction required
+  useEffect(() => {
+    if (activeTab !== "Interview") return;
+    
+    const interviewCandidates = candidates.filter(c => c.status === "Interview");
+    
+    for (const candidate of interviewCandidates) {
+      const bgvData = bgvStatuses.get(candidate.id);
+      const bgvStatus = bgvData?.bgvStatus;
+      
+      // Auto-trigger hiring only if:
+      // 1. BGV status is COMPLETED_CLEAR
+      // 2. Candidate hasn't been auto-hired already (persisted across refresh)
+      // 3. Candidate is still in Interview status
+      // 4. Auto-hiring is not already in progress for this candidate
+      if (
+        bgvStatus === "COMPLETED_CLEAR" &&
+        !autoHiredCandidates.has(candidate.id) &&
+        !autoHiringInProgress.has(candidate.id) &&
+        candidate.status === "Interview"
+      ) {
+        console.log(`🎯 AUTO-HIRING TRIGGERED for ${candidate.firstName} ${candidate.lastName} (BGV: COMPLETED_CLEAR)`);
+        
+        // Mark as in-progress to prevent duplicate concurrent triggers
+        setAutoHiringInProgress(prev => new Set(prev).add(candidate.id));
+        
+        // Execute automatic hiring flow
+        (async () => {
+          try {
+            // Generate automatic start date (2 weeks from now)
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() + 14);
+            const formattedStartDate = startDate.toISOString().split('T')[0];
+            
+            console.log(`   📅 Setting start date: ${formattedStartDate}`);
+            
+            // Step 1: Confirm start date
+            await candidatesAPI.confirmStartDate(candidate.id, formattedStartDate);
+            
+            console.log(`   ✅ Start date confirmed`);
+            
+            // Step 2: Mark as hired (triggers Jira sync)
+            const response = await candidatesAPI.markAsHired(candidate.id);
+            updateCandidate(response.data.candidate);
+            
+            console.log(`   ✅ Candidate marked as hired, Jira sync initiated`);
+            
+            // Step 3: Start polling for sync status
+            const newSyncStatuses = new Map(syncStatuses);
+            newSyncStatuses.set(candidate.id, { syncing: true });
+            setSyncStatuses(newSyncStatuses);
+            
+            // Poll sync status every 2 seconds
+            const interval = setInterval(async () => {
+              try {
+                const syncResponse = await candidatesAPI.getSyncStatus(candidate.id);
+                setSyncStatuses(prev => {
+                  const updated = new Map(prev);
+                  updated.set(candidate.id, syncResponse.data);
+                  return updated;
+                });
+                
+                // Stop polling when fully synced
+                if (
+                  syncResponse.data.syncStatus?.mappingAppSync?.synced &&
+                  syncResponse.data.syncStatus?.jiraSync?.synced
+                ) {
+                  console.log(`   🎉 ${candidate.firstName} ${candidate.lastName} fully synced to Jira`);
+                  clearInterval(interval);
+                  setSyncPolling(prev => {
+                    const updated = new Map(prev);
+                    updated.delete(candidate.id);
+                    return updated;
+                  });
+                }
+              } catch (err) {
+                console.error("Error polling sync status:", err);
+              }
+            }, 2000);
+            
+            setSyncPolling(prev => {
+              const updated = new Map(prev);
+              updated.set(candidate.id, interval);
+              return updated;
+            });
+            
+            // Mark as successfully auto-hired (persisted)
+            setAutoHiredCandidates(prev => new Set(prev).add(candidate.id));
+            
+            console.log(`   🎉 AUTO-HIRING COMPLETE for ${candidate.firstName} ${candidate.lastName}`);
+            
+          } catch (err: any) {
+            console.error(`   ❌ AUTO-HIRING FAILED for ${candidate.firstName} ${candidate.lastName}:`, err);
+            setError(err.response?.data?.error || err.response?.data?.message || "Auto-hiring failed");
+          } finally {
+            // Remove from in-progress regardless of outcome
+            setAutoHiringInProgress(prev => {
+              const updated = new Set(prev);
+              updated.delete(candidate.id);
+              return updated;
+            });
+          }
+        })();
+      }
+    }
+  }, [bgvStatuses, candidates, activeTab, autoHiredCandidates, autoHiringInProgress, syncStatuses, updateCandidate]);
 
   const updateJobCategories = useCallback(() => {
     // Create a mapping of categories to their job titles
@@ -164,6 +310,63 @@ export const CandidatesListPage: React.FC = () => {
     }
   };
 
+  // Move candidate to Background Verification App
+  const handleMoveToBgv = async (candidateId: string) => {
+    const candidate = getCandidateById(candidateId);
+    if (!candidate) return;
+
+    // Prevent duplicate moves
+    if (movingToBgv.has(candidateId)) {
+      return;
+    }
+
+    // Mark as in-progress
+    setMovingToBgv(prev => new Set(prev).add(candidateId));
+
+    try {
+      setError("");
+      
+      // Generate start date 2 weeks from now if not set
+      const startDate = candidate.startDate || candidate.confirmedStartDate || (() => {
+        const date = new Date();
+        date.setDate(date.getDate() + 14);
+        return date.toISOString().split('T')[0];
+      })();
+
+      // Send to BGV app
+      await candidatesAPI.moveToBgv({
+        candidateId: candidate.id,
+        name: `${candidate.firstName} ${candidate.lastName}`,
+        email: candidate.workEmail,
+        role: candidate.jobTitle,
+        location: candidate.location,
+        startDate,
+      });
+
+      console.log(`✅ Candidate ${candidate.firstName} ${candidate.lastName} moved to BGV`);
+      
+      // Update candidate stage to "Background Check" and set bgvStatus to PENDING
+      // This updates UI immediately and syncs to backend
+      const updatedCandidate: Candidate = {
+        ...candidate,
+        stage: "Background Check",
+        bgvStatus: "PENDING",
+        bgvUpdatedAt: new Date().toISOString(),
+      };
+      updateCandidate(updatedCandidate);
+
+    } catch (err: any) {
+      console.error(`❌ Failed to move candidate to BGV:`, err);
+      setError(err.response?.data?.error || err.message || "Failed to move candidate to BGV");
+    } finally {
+      setMovingToBgv(prev => {
+        const updated = new Set(prev);
+        updated.delete(candidateId);
+        return updated;
+      });
+    }
+  };
+
   const handleMarkAsHired = (candidateId: string) => {
     const candidate = getCandidateById(candidateId);
     if (candidate) {
@@ -179,8 +382,8 @@ export const CandidatesListPage: React.FC = () => {
       // Confirm start date
       await candidatesAPI.confirmStartDate(selectedCandidateForHire.id, startDate);
 
-      // Mark as hired
-      const response = await candidatesAPI.markAsHired(selectedCandidateForHire.id);
+      // Mark as hired - bypass BGV check to go directly to mapping app
+      const response = await candidatesAPI.markAsHired(selectedCandidateForHire.id, true);
       updateCandidate(response.data.candidate);
 
       // Start polling for sync status
@@ -330,14 +533,33 @@ export const CandidatesListPage: React.FC = () => {
   // Filter candidates based on active tab and sub-stage
   const leads = candidates.filter((c) => c.status === "Draft"); // Backend uses "Draft", we display as "Lead"
   const applicants = candidates.filter((c) => c.status === "Applicant");
+  
+  // Interview pipeline includes: Interview status + Hired status (all stages in the interview process)
   const interviewCandidates = candidates.filter((c) => c.status === "Interview" || c.status === "Hired");
 
-  // Get counts for each interview sub-stage
+  // Get counts for each interview sub-stage - REAL-TIME DATA
+  // Interview total = All Interview + Offer + Background Check + Hired
   const getInterviewStageCount = (stage: InterviewSubStageType): number => {
-    if (stage === "All Interview") {
-      return interviewCandidates.length;
+    switch (stage) {
+      case "All Interview":
+        // ALL candidates in interview pipeline (master list)
+        return interviewCandidates.length;
+      case "Offer":
+        // Candidates in Offer stage
+        return interviewCandidates.filter(c => 
+          c.status === "Interview" && c.stage === "Offer"
+        ).length;
+      case "Background Check":
+        // Candidates in Background Check stage
+        return interviewCandidates.filter(c => 
+          c.status === "Interview" && c.stage === "Background Check"
+        ).length;
+      case "Hired":
+        // Candidates who have been hired
+        return interviewCandidates.filter(c => c.status === "Hired").length;
+      default:
+        return 0;
     }
-    return interviewCandidates.filter(c => c.stage === stage).length;
   };
 
   const getFilteredCandidates = () => {
@@ -351,10 +573,29 @@ export const CandidatesListPage: React.FC = () => {
         filtered = applicants;
         break;
       case "Interview":
-        if (interviewSubStage === "All Interview") {
-          filtered = interviewCandidates;
-        } else {
-          filtered = interviewCandidates.filter(c => c.stage === interviewSubStage);
+        switch (interviewSubStage) {
+          case "All Interview":
+            // Show ALL candidates in interview pipeline (master list)
+            filtered = interviewCandidates;
+            break;
+          case "Offer":
+            // Show only candidates with stage="Offer"
+            filtered = interviewCandidates.filter(c => 
+              c.status === "Interview" && c.stage === "Offer"
+            );
+            break;
+          case "Background Check":
+            // Show candidates with stage="Background Check"
+            filtered = interviewCandidates.filter(c => 
+              c.status === "Interview" && c.stage === "Background Check"
+            );
+            break;
+          case "Hired":
+            // Show candidates who have been hired
+            filtered = interviewCandidates.filter(c => c.status === "Hired");
+            break;
+          default:
+            filtered = interviewCandidates;
         }
         break;
       default:
@@ -409,6 +650,90 @@ export const CandidatesListPage: React.FC = () => {
         </div>
       );
     } else if (candidate.status === "Interview") {
+      // Get BGV status for display
+      const bgvData = bgvStatuses.get(candidate.id);
+      const bgvStatus = bgvData?.bgvStatus || candidate.bgvStatus || "PENDING";
+      const isAutoHiring = autoHiringInProgress.has(candidate.id);
+      const isMovingToBgv = movingToBgv.has(candidate.id);
+      
+      // Show "Move to BGV" button for Offer stage candidates
+      const showMoveToBgvButton = candidate.stage === "Offer";
+      // Show "In BGV" for Background Check stage candidates
+      const isInBgv = candidate.stage === "Background Check";
+      
+      return (
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => handleViewCandidate(candidate)}
+            className="bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-gray-700 transition-colors"
+          >
+            View
+          </button>
+          {showMoveToBgvButton ? (
+            // Move to BGV button for Offer stage
+            isMovingToBgv ? (
+              <button
+                disabled={true}
+                className="bg-orange-500 text-white px-3 py-1.5 rounded text-sm font-medium cursor-wait flex items-center gap-2"
+              >
+                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
+                </svg>
+                Moving...
+              </button>
+            ) : (
+              <button
+                onClick={() => handleMoveToBgv(candidate.id)}
+                className="bg-orange-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-orange-700 transition-colors"
+              >
+                Move to BGV
+              </button>
+            )
+          ) : isInBgv ? (
+            // Show Mark as Hired button for Background Check stage
+            isAutoHiring ? (
+              <button
+                disabled={true}
+                className="bg-yellow-500 text-white px-3 py-1.5 rounded text-sm font-medium cursor-wait flex items-center gap-2"
+              >
+                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
+                </svg>
+                Auto-Hiring...
+              </button>
+            ) : (
+              <button
+                onClick={() => handleMarkAsHired(candidate.id)}
+                className="bg-green-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-green-700 transition-colors"
+              >
+                Mark as Hired
+              </button>
+            )
+          ) : isAutoHiring ? (
+            <button
+              disabled={true}
+              className="bg-yellow-500 text-white px-3 py-1.5 rounded text-sm font-medium cursor-wait flex items-center gap-2"
+            >
+              <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
+              </svg>
+              Auto-Hiring...
+            </button>
+          ) : (
+            <button
+              onClick={() => handleMarkAsHired(candidate.id)}
+              className="bg-green-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-green-700 transition-colors"
+            >
+              Mark as Hired
+            </button>
+          )}
+        </div>
+      );
+    } else if (candidate.status === "Hired") {
+      const syncStatus = syncStatuses.get(candidate.id);
       return (
         <div className="flex items-center gap-2">
           <button
@@ -418,23 +743,10 @@ export const CandidatesListPage: React.FC = () => {
             View
           </button>
           <button
-            onClick={() => handleMarkAsHired(candidate.id)}
-            className="bg-green-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-green-700 transition-colors"
-          >
-            Mark as Hired
-          </button>
-        </div>
-      );
-    } else if (candidate.status === "Hired") {
-      const syncStatus = syncStatuses.get(candidate.id);
-      return (
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => handleViewCandidate(candidate)}
             disabled={true}
-            className="bg-gray-400 text-white px-3 py-1.5 rounded text-sm font-medium cursor-not-allowed opacity-60"
+            className="bg-gray-400 text-white px-3 py-1.5 rounded text-sm font-medium cursor-not-allowed"
           >
-            View
+            Hired
           </button>
           <SyncStatusBadge
             syncStatus={syncStatus}
@@ -443,6 +755,43 @@ export const CandidatesListPage: React.FC = () => {
         </div>
       );
     }
+  };
+
+  const getBGVStatusBadge = (candidate: Candidate) => {
+    // Get real BGV status from Verify App
+    const bgvData = bgvStatuses.get(candidate.id);
+    const bgvStatus: string = bgvData?.bgvStatus || candidate.bgvStatus || "PENDING";
+    
+    let bgColor = "bg-gray-100 text-gray-800";
+    let label = bgvStatus;
+
+    switch (bgvStatus) {
+      case "PENDING":
+        bgColor = "bg-gray-100 text-gray-800";
+        label = "PENDING";
+        break;
+      case "IN_PROGRESS":
+        bgColor = "bg-blue-100 text-blue-800";
+        label = "IN PROGRESS";
+        break;
+      case "COMPLETED_CLEAR":
+        bgColor = "bg-green-100 text-green-800";
+        label = "COMPLETED - CLEAR";
+        break;
+      case "COMPLETED_REVIEW":
+        bgColor = "bg-orange-100 text-orange-800";
+        label = "COMPLETED - REVIEW";
+        break;
+      default:
+        bgColor = "bg-gray-100 text-gray-800";
+        label = "PENDING";
+    }
+
+    return (
+      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${bgColor}`}>
+        {label}
+      </span>
+    );
   };
 
   const getStageBadge = (candidate: Candidate) => {
@@ -677,61 +1026,6 @@ export const CandidatesListPage: React.FC = () => {
                       <span className="ml-2 text-gray-500">{getInterviewStageCount("All Interview")}</span>
                     </button>
                     <button
-                      onClick={() => setInterviewSubStage("Recruiter Screen")}
-                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
-                        interviewSubStage === "Recruiter Screen"
-                          ? "text-gray-900 border-orange-500 bg-white"
-                          : "text-gray-600 border-transparent hover:text-gray-900"
-                      }`}
-                    >
-                      Recruiter Screen
-                      <span className="ml-2 text-gray-500">{getInterviewStageCount("Recruiter Screen")}</span>
-                    </button>
-                    <button
-                      onClick={() => setInterviewSubStage("HM Screen")}
-                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
-                        interviewSubStage === "HM Screen"
-                          ? "text-gray-900 border-orange-500 bg-white"
-                          : "text-gray-600 border-transparent hover:text-gray-900"
-                      }`}
-                    >
-                      HM Screen
-                      <span className="ml-2 text-gray-500">{getInterviewStageCount("HM Screen")}</span>
-                    </button>
-                    <button
-                      onClick={() => setInterviewSubStage("On-site Interview")}
-                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
-                        interviewSubStage === "On-site Interview"
-                          ? "text-gray-900 border-orange-500 bg-white"
-                          : "text-gray-600 border-transparent hover:text-gray-900"
-                      }`}
-                    >
-                      On-site Interview
-                      <span className="ml-2 text-gray-500">{getInterviewStageCount("On-site Interview")}</span>
-                    </button>
-                    <button
-                      onClick={() => setInterviewSubStage("Panel Interview")}
-                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
-                        interviewSubStage === "Panel Interview"
-                          ? "text-gray-900 border-orange-500 bg-white"
-                          : "text-gray-600 border-transparent hover:text-gray-900"
-                      }`}
-                    >
-                      Panel Interview
-                      <span className="ml-2 text-gray-500">{getInterviewStageCount("Panel Interview")}</span>
-                    </button>
-                    <button
-                      onClick={() => setInterviewSubStage("Reference Check")}
-                      className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
-                        interviewSubStage === "Reference Check"
-                          ? "text-gray-900 border-orange-500 bg-white"
-                          : "text-gray-600 border-transparent hover:text-gray-900"
-                      }`}
-                    >
-                      Reference Check
-                      <span className="ml-2 text-gray-500">{getInterviewStageCount("Reference Check")}</span>
-                    </button>
-                    <button
                       onClick={() => setInterviewSubStage("Offer")}
                       className={`px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
                         interviewSubStage === "Offer"
@@ -830,7 +1124,7 @@ export const CandidatesListPage: React.FC = () => {
                         Location
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                        Stage
+                        BGV Status
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                         Action
@@ -870,7 +1164,11 @@ export const CandidatesListPage: React.FC = () => {
                             {candidate.location}
                           </td>
                           <td className="px-6 py-4">
-                            {getStageBadge(candidate)}
+                            {activeTab === "Interview" ? (
+                              getBGVStatusBadge(candidate)
+                            ) : (
+                              getStageBadge(candidate)
+                            )}
                           </td>
                           <td className="px-6 py-4">
                             {getActionButton(candidate)}

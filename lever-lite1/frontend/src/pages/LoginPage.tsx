@@ -91,7 +91,7 @@ export const LoginPage: React.FC = () => {
           <p className="text-xs text-gray-500 text-center mb-2">Demo Credentials:</p>
           <p className="text-xs text-gray-600 text-center">
             Username: <span className="font-mono">admin</span><br />
-            Password: <span className="font-mono">password123</span>
+            Password: <span className="font-mono">password</span>
           </p>
         </div>
       </div>

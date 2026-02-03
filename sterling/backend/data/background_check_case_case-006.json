@@ -1,0 +1,109 @@
+{
+  "caseId": "case-006",
+  "orderId": "case-006",
+  "candidateId": "cand-025",
+  "candidateName": "Joey Tribbiani",
+  "candidateEmail": "joey.tribbiani@company.com",
+  "startDate": "2026-02-16",
+  "checks": [
+    {
+      "checkId": "IDENTITY_VERIFICATION_1770062715882",
+      "checkType": "IDENTITY_VERIFICATION",
+      "status": "COMPLETED_CLEAR",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:05:15.882Z",
+      "completedAt": "2026-02-02T20:07:33.899Z",
+      "updatedAt": "2026-02-02T20:07:33.899Z"
+    },
+    {
+      "checkId": "CRIMINAL_HISTORY_CHECK_1770062715882",
+      "checkType": "CRIMINAL_HISTORY_CHECK",
+      "status": "COMPLETED_CLEAR",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:05:15.882Z",
+      "completedAt": "2026-02-02T20:07:33.899Z",
+      "updatedAt": "2026-02-02T20:07:33.899Z"
+    },
+    {
+      "checkId": "EMPLOYMENT_VERIFICATION_1770062715882",
+      "checkType": "EMPLOYMENT_VERIFICATION",
+      "status": "COMPLETED_CLEAR",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:05:15.882Z",
+      "completedAt": "2026-02-02T20:07:33.899Z",
+      "updatedAt": "2026-02-02T20:07:33.899Z"
+    },
+    {
+      "checkId": "EDUCATION_VERIFICATION_1770062715882",
+      "checkType": "EDUCATION_VERIFICATION",
+      "status": "COMPLETED_CLEAR",
+      "statusLabel": "Not Started",
+      "isRequired": false,
+      "lastUpdated": "2026-02-02T20:05:15.882Z",
+      "completedAt": "2026-02-02T20:07:33.899Z",
+      "updatedAt": "2026-02-02T20:07:33.899Z"
+    },
+    {
+      "checkId": "RIGHT_TO_WORK_1770062715882",
+      "checkType": "RIGHT_TO_WORK",
+      "status": "NEW",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:05:15.882Z"
+    }
+  ],
+  "overallStatus": "COMPLETED_CLEAR",
+  "overallScore": "PENDING",
+  "adminDecision": "IN_PROGRESS",
+  "owner": "manager@company.com",
+  "slaRisk": false,
+  "createdAt": "2026-02-02T20:05:15.882Z",
+  "updatedAt": "2026-02-02T20:07:33.899Z",
+  "timeline": [
+    {
+      "id": "evt-1770062715882",
+      "timestamp": "2026-02-02T20:05:15.882Z",
+      "eventType": "CREATED",
+      "title": "Background check order created",
+      "description": "Case created for Joey Tribbiani",
+      "actor": "manager@company.com"
+    },
+    {
+      "id": "evt-1770062715883",
+      "timestamp": "2026-02-02T20:05:15.882Z",
+      "eventType": "STATUS_CHANGE",
+      "title": "Status: New",
+      "description": "Awaiting invitations to be sent to candidate",
+      "actor": "system"
+    },
+    {
+      "id": "evt-1770062715882",
+      "timestamp": "2026-02-02T20:05:15.882Z",
+      "eventType": "STATUS_CHANGE",
+      "title": "Received from Lever Lite",
+      "description": "Role: QA Engineer, Location: Los Angeles, CA",
+      "actor": "lever-lite",
+      "metadata": {
+        "role": "QA Engineer",
+        "location": "Los Angeles, CA",
+        "source": "lever-lite"
+      }
+    },
+    {
+      "id": "evt-1770062853899",
+      "timestamp": "2026-02-02T20:07:33.899Z",
+      "eventType": "STATUS_CHANGE",
+      "title": "Verification review submitted",
+      "description": "Case status updated to COMPLETED_CLEAR. 5 check(s) reviewed.",
+      "actor": "admin@company.com",
+      "metadata": {
+        "verificationCount": 5,
+        "newStatus": "COMPLETED_CLEAR"
+      }
+    }
+  ],
+  "securityClassification": "SENSITIVE"
+}

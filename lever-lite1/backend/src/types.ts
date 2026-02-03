@@ -21,6 +21,9 @@ export interface Candidate {
   // 🆕 Real-time start date capture - SOURCE OF TRUTH
   confirmedStartDate?: string;
   startDateConfirmedAt?: string;
+  // 🆕 BGV Status from Verify App
+  bgvStatus?: "PENDING" | "IN_PROGRESS" | "COMPLETED_CLEAR" | "COMPLETED_REVIEW";
+  bgvUpdatedAt?: string;
 }
 
 // 🆕 Enhanced Payload with real-time start date

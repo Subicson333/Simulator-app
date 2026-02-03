@@ -1,0 +1,89 @@
+{
+  "caseId": "case-005",
+  "orderId": "case-005",
+  "candidateId": "cand-027",
+  "candidateName": "Ross Geller",
+  "candidateEmail": "ross.geller@company.com",
+  "startDate": "2026-02-16",
+  "checks": [
+    {
+      "checkId": "IDENTITY_VERIFICATION_1770062707461",
+      "checkType": "IDENTITY_VERIFICATION",
+      "status": "NEW",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:05:07.461Z"
+    },
+    {
+      "checkId": "CRIMINAL_HISTORY_CHECK_1770062707461",
+      "checkType": "CRIMINAL_HISTORY_CHECK",
+      "status": "NEW",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:05:07.461Z"
+    },
+    {
+      "checkId": "EMPLOYMENT_VERIFICATION_1770062707461",
+      "checkType": "EMPLOYMENT_VERIFICATION",
+      "status": "NEW",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:05:07.461Z"
+    },
+    {
+      "checkId": "EDUCATION_VERIFICATION_1770062707461",
+      "checkType": "EDUCATION_VERIFICATION",
+      "status": "NEW",
+      "statusLabel": "Not Started",
+      "isRequired": false,
+      "lastUpdated": "2026-02-02T20:05:07.461Z"
+    },
+    {
+      "checkId": "RIGHT_TO_WORK_1770062707461",
+      "checkType": "RIGHT_TO_WORK",
+      "status": "NEW",
+      "statusLabel": "Not Started",
+      "isRequired": true,
+      "lastUpdated": "2026-02-02T20:05:07.461Z"
+    }
+  ],
+  "overallStatus": "IN_PROGRESS",
+  "overallScore": "PENDING",
+  "adminDecision": "IN_PROGRESS",
+  "owner": "manager@company.com",
+  "slaRisk": false,
+  "createdAt": "2026-02-02T20:05:07.461Z",
+  "updatedAt": "2026-02-02T20:05:07.461Z",
+  "timeline": [
+    {
+      "id": "evt-1770062707462",
+      "timestamp": "2026-02-02T20:05:07.461Z",
+      "eventType": "CREATED",
+      "title": "Background check order created",
+      "description": "Case created for Ross Geller",
+      "actor": "manager@company.com"
+    },
+    {
+      "id": "evt-1770062707463",
+      "timestamp": "2026-02-02T20:05:07.461Z",
+      "eventType": "STATUS_CHANGE",
+      "title": "Status: New",
+      "description": "Awaiting invitations to be sent to candidate",
+      "actor": "system"
+    },
+    {
+      "id": "evt-1770062707462",
+      "timestamp": "2026-02-02T20:05:07.462Z",
+      "eventType": "STATUS_CHANGE",
+      "title": "Received from Lever Lite",
+      "description": "Role: Technical Lead, Location: Austin, TX",
+      "actor": "lever-lite",
+      "metadata": {
+        "role": "Technical Lead",
+        "location": "Austin, TX",
+        "source": "lever-lite"
+      }
+    }
+  ],
+  "securityClassification": "SENSITIVE"
+}

@@ -100,7 +100,7 @@ cp .env.example .env
 
 # Edit .env and set your values (or use defaults):
 # LOGIN_USERNAME=admin
-# LOGIN_PASSWORD=password123
+# LOGIN_PASSWORD=password
 # PORT=5000
 # MAPPING_APP_URL=http://localhost:8080
 
@@ -134,7 +134,7 @@ The frontend will start on `http://localhost:3000`
 1. Navigate to `http://localhost:3000`
 2. Use credentials:
    - Username: `admin`
-   - Password: `password123`
+   - Password: `password'
 
 ### View Candidates
 - After login, you'll see a grid of all available candidates
@@ -210,7 +210,7 @@ The application handles the following error scenarios:
 ### Backend (.env)
 ```
 LOGIN_USERNAME=admin
-LOGIN_PASSWORD=password123
+LOGIN_PASSWORD=password
 PORT=5000
 NODE_ENV=development
 MAPPING_APP_URL=http://localhost:8080

@@ -11,7 +11,7 @@ router.post("/login", (req: Request<{}, {}, LoginRequest>, res: Response) => {
   const { username, password } = req.body;
 
   const validUsername = process.env.LOGIN_USERNAME || "admin";
-  const validPassword = process.env.LOGIN_PASSWORD || "password123";
+  const validPassword = process.env.LOGIN_PASSWORD || "password";
 
   if (username === validUsername && password === validPassword) {
     return res.json({

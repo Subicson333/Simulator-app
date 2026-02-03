@@ -61,7 +61,8 @@ export const candidatesAPI = {
   getById: (id: string) => apiClient.get(`/api/candidates/${id}`),
   create: (data: any) => apiClient.post("/api/candidates", data),
   update: (id: string, data: any) => apiClient.put(`/api/candidates/${id}`, data),
-  markAsHired: (id: string) => apiClient.post(`/api/candidates/${id}/hire`),
+  markAsHired: (id: string, bypassBgvCheck?: boolean) => 
+    apiClient.post(`/api/candidates/${id}/hire`, { bypassBgvCheck }),
   getEventStatus: (id: string) =>
     apiClient.get(`/api/candidates/${id}/event-status`),
   retryEvent: () => apiClient.post("/api/candidates/event/retry"),
@@ -69,4 +70,15 @@ export const candidatesAPI = {
     apiClient.post(`/api/candidates/${id}/confirm-start-date`, { startDate }),
   getSyncStatus: (id: string) =>
     apiClient.get(`/api/candidates/${id}/sync-status`),
+  getBgvStatus: (candidateId: string) =>
+    axios.get(`http://localhost:5002/api/cases/bgv-status/${candidateId}`),
+  // Move candidate to BGV - sends to Background Verification App
+  moveToBgv: (candidate: {
+    candidateId: string;
+    name: string;
+    email: string;
+    role: string;
+    location: string;
+    startDate: string;
+  }) => axios.post("http://localhost:5002/api/bgv/candidates", candidate),
 };

@@ -120,6 +120,20 @@ router.post("/:id/hire", async (req: Request, res: Response) => {
     return res.status(404).json({ error: "Candidate not found" });
   }
 
+  // Get bypass flag from request body
+  const bypassBgvCheck = req.body.bypassBgvCheck || false;
+
+  // 🔍 CHECK BGV STATUS BEFORE HIRING (unless bypassed)
+  // Fetch BGV status from Verify App
+  let bgvStatus = "PENDING";
+  try {
+    const bgvResponse = await axios.get(`http://localhost:5002/api/cases/bgv-status/${candidate.id}`);
+    bgvStatus = bgvResponse.data.bgvStatus || "PENDING";
+    console.log(`✅ BGV Status for ${candidate.id}: ${bgvStatus}`);
+  } catch (error) {
+    console.log(`⚠️ No BGV status found for ${candidate.id}, defaulting to PENDING`);
+  }
+
   // 🚀 BUILD PAYLOAD WITH REAL-TIME CONFIRMED START DATE ONLY
   // CRITICAL: Must use confirmedStartDate (user input), never fallback to mock startDate
   if (!candidate.confirmedStartDate) {
@@ -139,6 +153,30 @@ router.post("/:id/hire", async (req: Request, res: Response) => {
   // Store the payload
   eventDeliveryStatus.lastPayload = hireEventPayload;
   eventDeliveryStatus.lastAttemptTime = new Date().toISOString();
+
+  // 🎯 GUARD RULE: Only check BGV if not bypassed
+  if (!bypassBgvCheck && bgvStatus !== "COMPLETED_CLEAR") {
+    console.log(`⚠️ Guard Rule Active - BGV status is ${bgvStatus}, not COMPLETED_CLEAR`);
+    console.log(`   → Do NOT send to Jira`);
+    console.log(`   → Do NOT mark as hired`);
+    console.log(`   → Button remains unchanged`);
+    
+    return res.json({
+      success: true,
+      message: `BGV status is ${bgvStatus}. Cannot complete hiring until BGV is COMPLETED_CLEAR.`,
+      candidate: candidate,
+      bgvStatus: bgvStatus,
+      hiredStatus: "not_hired",
+      jiraTriggered: false,
+    });
+  }
+
+  // Proceed with hiring (either BGV is COMPLETED_CLEAR or bypassed)
+  if (bypassBgvCheck) {
+    console.log(`🔓 BGV check bypassed - proceeding with hiring directly`);
+  } else {
+    console.log(`✅ BGV status is COMPLETED_CLEAR - proceeding with Jira integration`);
+  }
 
   try {
     const mappingAppUrl = process.env.MAPPING_APP_URL;
@@ -180,14 +218,17 @@ router.post("/:id/hire", async (req: Request, res: Response) => {
         },
       });
 
-      // Only mark as hired if event sent successfully
+      // Only mark as hired if event sent successfully AND BGV is COMPLETED_CLEAR
       candidate.status = "Hired";
       candidate.stage = "Hired";
 
       return res.json({
         success: true,
-        message: "Candidate marked as hired and event sent",
+        message: "Candidate marked as hired and event sent to Jira",
         candidate: candidate,
+        bgvStatus: bgvStatus,
+        hiredStatus: "hired",
+        jiraTriggered: true,
         eventDelivery: eventDeliveryStatus,
       });
     } catch (error: any) {
@@ -379,6 +420,54 @@ router.post("/:id/sync-update", (req: Request, res: Response) => {
     success: true,
     message: "Sync status updated",
     candidateId: candidate.id,
+  });
+});
+
+// 🆕 Receive BGV result callback from Verify App
+// POST /api/candidates/bgv-result
+// When BGV App submits ALL CLEAR, candidate moves to Hired
+router.post("/bgv-result", (req: Request, res: Response) => {
+  const { candidateId, bgvStatus, caseId } = req.body;
+  
+  console.log(`📡 BGV Result received for candidate: ${candidateId}`);
+  console.log(`   Status: ${bgvStatus}, CaseId: ${caseId}`);
+  
+  if (!candidateId || !bgvStatus) {
+    return res.status(400).json({ 
+      error: "Missing required fields",
+      required: ["candidateId", "bgvStatus"]
+    });
+  }
+  
+  // Find the candidate
+  const candidate = mockCandidates.find((c) => c.id === candidateId);
+  if (!candidate) {
+    console.log(`⚠️ Candidate ${candidateId} not found`);
+    return res.status(404).json({ error: "Candidate not found" });
+  }
+  
+  // Update candidate with BGV result
+  (candidate as any).bgvStatus = bgvStatus;
+  (candidate as any).bgvUpdatedAt = new Date().toISOString();
+  
+  console.log(`✅ BGV status updated for ${candidate.firstName} ${candidate.lastName}: ${bgvStatus}`);
+  
+  // If BGV is COMPLETED_CLEAR, automatically move to Hired
+  if (bgvStatus === "COMPLETED_CLEAR") {
+    candidate.status = "Hired";
+    candidate.stage = "Hired";
+    console.log(`🎉 ${candidate.firstName} ${candidate.lastName} automatically moved to HIRED`);
+  } else if (bgvStatus === "COMPLETED_REVIEW") {
+    // Keep in Background Check stage but update status
+    console.log(`⚠️ ${candidate.firstName} ${candidate.lastName} needs review - staying in BGV`);
+  }
+  
+  return res.json({
+    success: true,
+    message: `BGV result processed - candidate ${bgvStatus === "COMPLETED_CLEAR" ? "moved to Hired" : "status updated"}`,
+    candidate: candidate,
+    newStatus: candidate.status,
+    newStage: candidate.stage,
   });
 });
 
