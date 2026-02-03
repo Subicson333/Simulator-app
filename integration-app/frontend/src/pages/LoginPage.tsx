@@ -129,20 +129,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                 'Login'
               )}
             </Button>
-
-            {/* Help Text */}
-            <div className="pt-4 border-t border-border">
-              <p className="text-xs text-gray-500 text-center">
-                Demo credentials: <strong>admin</strong> / <strong>password</strong>
-              </p>
-            </div>
           </form>
         </Card>
-
-        {/* Footer */}
-        <p className="text-xs text-gray-400 text-center mt-6">
-          Secure login • Encrypted connection
-        </p>
       </div>
     </div>
   );
